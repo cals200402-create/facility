@@ -1,0 +1,283 @@
+﻿@using System.Data
+@model DataTable
+
+@{
+    ViewData["Title"] = "Catálogo de Inmuebles";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<style>
+    /* Contenedor principal con scroll - MÁS PEQUEÑO */
+    .table-container {
+        max-height: 60vh;
+        overflow: auto;
+        border: 1px solid #dee2e6;
+        background-color: white;
+        border-radius: 4px;
+    }
+
+    /* Encabezado azul claro fijo - IGUAL A LA IMAGEN */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #E6F0FA !important; /* Azul claro más suave */
+        color: #003366;
+        z-index: 10;
+        font-weight: 600;
+        border: none;
+        text-align: left;
+        padding: 8px 6px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    /* Estilo de celdas - MÁS COMPACTAS */
+    .table tbody td {
+        padding: 6px 6px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #333;
+        font-size: 11px;
+    }
+
+    /* Botones de acción - MÁS PEQUEÑOS COMO EN LA IMAGEN */
+    .btn-action {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        border: none;
+        color: white !important;
+        margin: 0 2px;
+        font-size: 11px;
+        text-decoration: none;
+    }
+
+    .btn-edit {
+        background-color: #FFC107;
+    }
+
+    .btn-view {
+        background-color: #17A2B8;
+    }
+
+    .btn-delete {
+        background-color: #DC3545;
+    }
+
+    .btn-action i {
+        font-size: 11px;
+    }
+
+    /* Columna dirección - CON TEXTO MÁS PEQUEÑO */
+    .col-direccion {
+        min-width: 280px;
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* Input de búsqueda - MÁS PEQUEÑO */
+    .search-input {
+        border-radius: 4px 0 0 4px;
+        border: 1px solid #ced4da;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    /* Título principal - MÁS PEQUEÑO */
+    h4 {
+        font-size: 16px;
+        margin-bottom: 10px !important;
+    }
+
+    /* Texto pequeño del filtro */
+    .small.text-muted {
+        font-size: 10px;
+        margin-bottom: 2px;
+    }
+
+    /* Botones del filtro */
+    .btn-primary, .btn-info {
+        height: 30px;
+        width: 35px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .btn-primary i, .btn-info i {
+            font-size: 12px;
+        }
+
+    /* Botón Nuevo - MÁS PEQUEÑO */
+    .btn-success {
+        height: 30px;
+        padding: 0 12px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .btn-success i {
+            font-size: 12px;
+            margin-right: 3px;
+        }
+
+    /* Eliminar espacios innecesarios */
+    .card-body {
+        padding: 15px 15px 10px 15px;
+    }
+
+    .mb-4 {
+        margin-bottom: 10px !important;
+    }
+
+    .mb-3 {
+        margin-bottom: 10px !important;
+    }
+
+    /* Texto de posesión - SIN PALOMITA */
+    .posesion-text {
+        font-size: 10px;
+        color: #333;
+        text-transform: uppercase;
+    }
+
+    /* Footer - IGUAL A LA IMAGEN */
+    .footer-text {
+        font-size: 10px;
+        color: #6c757d;
+        margin-top: 10px;
+        text-align: center;
+        border-top: 1px solid #dee2e6;
+        padding-top: 8px;
+    }
+</style>
+
+<div class="container-fluid mt-2 px-3">
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h4 class="fw-bold" style="color: #003366;">Catálogo de Inmuebles</h4>
+
+            @* Buscador y Botón Nuevo - MÁS COMPACTO *@
+            <div class="d-flex align-items-end justify-content-between mb-2">
+                <div style="flex-grow: 1; max-width: 350px;">
+                    <p class="small text-muted mb-0">Folio | Dirección | Estado</p>
+
+                    @* IMPORTANTE: Agregué el formulario para el buscador *@
+                    <form method="get" class="d-flex">
+                        <input type="text" name="buscar" class="form-control search-input shadow-sm"
+                               value="@ViewBag.FiltroBuscar" placeholder="Buscar..." />
+
+                        <button type="submit" class="btn btn-primary shadow-sm" style="border-radius: 0;">
+                            <i class="bi bi-search"></i>
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-info shadow-sm text-white" style="border-radius: 0 4px 4px 0;" title="Limpiar">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </a>
+                    </form>
+                </div>
+
+                <a asp-action="Create" class="btn btn-success fw-bold shadow-sm">
+                    <i class="bi bi-plus-lg"></i> Nuevo
+                </a>
+            </div>
+
+            @* Tabla - MÁS COMPACTA *@
+            <div class="table-container shadow-sm">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>FOLIO I</th>
+                            <th>FOLIO G</th>
+                            <th>ESTADO</th>
+                            <th>DIRECCIÓN</th>
+                            <th>POSESIÓN</th>
+                            <th class="text-center">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Rows.Count > 0)
+                        {
+                            foreach (DataRow row in Model.Rows)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@row["folioinmueble"]</td>
+                                    <td class="text-muted">@row["foliogenerico"]</td>
+                                    <td>@row["estado"]</td>
+                                    <td class="text-uppercase col-direccion">@row["direccion_completa"]</td>
+                                    <td>
+                                        <span class="posesion-text">@row["estatusposesion"]</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center">
+                                            @* EDITAR - Apunta a Edit *@
+                                            <a asp-action="Details" asp-route-id="@row["folioinmueble"]"
+                                               class="btn-action btn-edit shadow-sm" title="Editar">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+
+                                            @* VER DETALLES - Apunta a Details *@
+                                            <a asp-action="Details" asp-route-id="@row["folioinmueble"]"
+                                               class="btn-action btn-view shadow-sm" title="Ver detalles">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </a>
+
+                                            @* BORRAR - Versión con formulario para evitar error 400 *@
+                                            <form asp-action="Delete" asp-route-id="@row["folioinmueble"]" method="post" style="display: inline;"
+                                                  onsubmit="return confirm('¿Desea eliminar el registro @row["folioinmueble"]?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-delete shadow-sm" title="Eliminar">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-info-circle"></i>
+                                    <p class="mb-0">No se encontraron registros.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* Footer - IGUAL A LA IMAGEN *@
+            <div class="footer-text">
+                © 2026 - Facility Management, Powered by JAVV
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Resaltar el nuevo registro creado
+        $(document).ready(function() {
+            var nuevoFolio = '@ViewBag.NuevoFolio';
+            if (nuevoFolio) {
+                $('td:contains("' + nuevoFolio + '")').closest('tr').css({
+                    'background-color': '#d4edda',
+                    'transition': 'background-color 2s'
+                }).delay(2000).queue(function() {
+                    $(this).css('background-color', '');
+                    $(this).dequeue();
+                });
+            }
+        });
+    </script>
+}

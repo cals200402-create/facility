@@ -1,0 +1,14 @@
+﻿@model System.Data.DataRow
+
+<h4>Eliminar Usuario</h4>
+<hr />
+
+<p>¿Seguro que deseas eliminar a <strong>@Model["Nombre"] @Model["Apellido1"] @Model["Apellido2"]</strong>?</p>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model["IdUsuario"]" />
+
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

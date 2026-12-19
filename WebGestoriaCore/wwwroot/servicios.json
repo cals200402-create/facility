@@ -1,0 +1,350 @@
+[
+  {
+    "Id": 1,
+    "Nombre": "Recepción Física del Inmueble"
+  },
+  {
+    "Id": 2,
+    "Nombre": "Limpiezas Básica"
+  },
+  {
+    "Id": 3,
+    "Nombre": "Limpieza Mayor"
+  },
+  {
+    "Id": 4,
+    "Nombre": "Apertura para acceso a los inmuebles"
+  },
+  {
+    "Id": 5,
+    "Nombre": "Tapiado y destapiado"
+  },
+  {
+    "Id": 6,
+    "Nombre": "Colocacion de puertas y ventanas"
+  },
+  {
+    "Id": 7,
+    "Nombre": "Entrega de Inmueble"
+  },
+  {
+    "Id": 8,
+    "Nombre": "Colocación y retiro de lonas"
+  },
+  {
+    "Id": 9,
+    "Nombre": "Recuperación de inmuebles"
+  },
+  {
+    "Id": 10,
+    "Nombre": "Fumigación"
+  },
+  {
+    "Id": 11,
+    "Nombre": "Cambio de Chapa"
+  },
+  {
+    "Id": 12,
+    "Nombre": "Candado y Cadena"
+  },
+  {
+    "Id": 13,
+    "Nombre": "Suministro y colocación de cadena"
+  },
+  {
+    "Id": 14,
+    "Nombre": "Cambio de combinación de chapa y entrega de 2 juegos de llaves"
+  },
+  {
+    "Id": 15,
+    "Nombre": "Rondin"
+  },
+  {
+    "Id": 16,
+    "Nombre": "Completitud y Fotos"
+  },
+  {
+    "Id": 17,
+    "Nombre": "Completitud MKT"
+  },
+  {
+    "Id": 18,
+    "Nombre": "Open House"
+  },
+  {
+    "Id": 19,
+    "Nombre": "Velador 12 hrs"
+  },
+  {
+    "Id": 20,
+    "Nombre": "Velador 24 hrs"
+  },
+  {
+    "Id": 21,
+    "Nombre": "Desbroce"
+  },
+  {
+    "Id": 22,
+    "Nombre": "Retiro de medidores o tomas clandestinas de servicios"
+  },
+  {
+    "Id": 23,
+    "Nombre": "Cristales"
+  },
+  {
+    "Id": 24,
+    "Nombre": "Pelicula de protección solar, anti rotura o difuminado para cristales"
+  },
+  {
+    "Id": 25,
+    "Nombre": "Suministro y aplicación de impermeabilizante"
+  },
+  {
+    "Id": 26,
+    "Nombre": "Suministro candado y cadena"
+  },
+  {
+    "Id": 27,
+    "Nombre": "Suministro y colocación de lonas"
+  },
+  {
+    "Id": 28,
+    "Nombre": "Suministro de agua potable"
+  },
+  {
+    "Id": 29,
+    "Nombre": "Suministro de agua Reciclada"
+  },
+  {
+    "Id": 30,
+    "Nombre": "Suministro y aplicación de Pintura por metro cuadrado"
+  },
+  {
+    "Id": 31,
+    "Nombre": "Suministro y colocación de puertas y/o ventanas"
+  },
+  {
+    "Id": 32,
+    "Nombre": "Levantamiento de muros nuevos o agregados"
+  },
+  {
+    "Id": 33,
+    "Nombre": "Suministro e instalación de alambre de púas o concertina galvanizada"
+  },
+  {
+    "Id": 34,
+    "Nombre": "Suministro y colocación de Boiler y/o calentador solar"
+  },
+  {
+    "Id": 35,
+    "Nombre": "Suministro e instalación de bomba de agua"
+  },
+  {
+    "Id": 36,
+    "Nombre": "Suministro y colocación de tinacos"
+  },
+  {
+    "Id": 37,
+    "Nombre": "Limpieza de tinacos o cisternas"
+  },
+  {
+    "Id": 38,
+    "Nombre": "Poda, tala de árboles"
+  },
+  {
+    "Id": 39,
+    "Nombre": "Suministro y colocación de malla ciclónica o equivalente"
+  },
+  {
+    "Id": 40,
+    "Nombre": "Suministro y colocación de caseta de vigilancia"
+  },
+  {
+    "Id": 41,
+    "Nombre": "Suministro y colocación de base para el cuadro de medición"
+  },
+  {
+    "Id": 42,
+    "Nombre": "Suministro elaboración o colocación de registros eléctricos"
+  },
+  {
+    "Id": 43,
+    "Nombre": "Mantenimiento y reparación de albercas y áreas contiguas"
+  },
+  {
+    "Id": 44,
+    "Nombre": "Suministro y colocación de marcos de puertas y ventanas"
+  },
+  {
+    "Id": 45,
+    "Nombre": "Suministro y colocación de llaves de jardín"
+  },
+  {
+    "Id": 46,
+    "Nombre": "Suministro y colocación de llaves de agua al interior"
+  },
+  {
+    "Id": 47,
+    "Nombre": "Limpieza a profundidad de baños"
+  },
+  {
+    "Id": 48,
+    "Nombre": "Precio por servicio de traslado de insumos y Documentacion"
+  },
+  {
+    "Id": 49,
+    "Nombre": "Suministro y colocación de piso"
+  },
+  {
+    "Id": 50,
+    "Nombre": "Suministro y colocación de cenefas"
+  },
+  {
+    "Id": 51,
+    "Nombre": "Acuda a tribunales como apoyo a demandas o litigios"
+  },
+  {
+    "Id": 52,
+    "Nombre": "Elaboración de presupuesto"
+  },
+  {
+    "Id": 53,
+    "Nombre": "Solicitud especial para adquisición de información"
+  },
+  {
+    "Id": 54,
+    "Nombre": "Recuperación de inmueble invadido"
+  },
+  {
+    "Id": 55,
+    "Nombre": "Suministro e instalación de láminas Fibra de Vidrio"
+  },
+  {
+    "Id": 56,
+    "Nombre": "Apoyo con generador de energía eléctrica"
+  },
+  {
+    "Id": 57,
+    "Nombre": "Corrección de humedades y filtraciones de agua"
+  },
+  {
+    "Id": 58,
+    "Nombre": "Servicios extraordinarios"
+  },
+  {
+    "Id": 59,
+    "Nombre": "Desplazamiento adicional al inmueble"
+  },
+  {
+    "Id": 60,
+    "Nombre": "Video para redes sociales"
+  },
+  {
+    "Id": 61,
+    "Nombre": "Seguridad"
+  },
+  {
+    "Id": 62,
+    "Nombre": "Desplazamiento adicional al inmueble"
+  },
+  {
+    "Id": 63,
+    "Nombre": "Videos para redes sociales"
+  },
+  {
+    "Id": 64,
+    "Nombre": "Apertura sin Cliente"
+  },
+  {
+    "Id": 65,
+    "Nombre": "Apertura con Cliente"
+  },
+  {
+    "Id": 66,
+    "Nombre": "Avalúo Precios"
+  },
+  {
+    "Id": 67,
+    "Nombre": "Avalúo Ventas"
+  },
+  {
+    "Id": 68,
+    "Nombre": "Búsqueda y Gestión de RPP (Incluye copias certificadas)"
+  },
+  {
+    "Id": 69,
+    "Nombre": "Cambio de Nombre"
+  },
+  {
+    "Id": 70,
+    "Nombre": "Deslindes Catastrales"
+  },
+  {
+    "Id": 71,
+    "Nombre": "Tapiado"
+  },
+  {
+    "Id": 72,
+    "Nombre": "Destapiado"
+  },
+  {
+    "Id": 73,
+    "Nombre": "Dictamen Estructural"
+  },
+  {
+    "Id": 74,
+    "Nombre": "Entrega de llaves"
+  },
+  {
+    "Id": 75,
+    "Nombre": "Espectacular o Lona Especial"
+  },
+  {
+    "Id": 76,
+    "Nombre": "Estudio de Factibilidades"
+  },
+  {
+    "Id": 77,
+    "Nombre": "Fuera de Preciario"
+  },
+  {
+    "Id": 78,
+    "Nombre": "Levantamientos Topográficos / Certificación catastral"
+  },
+  {
+    "Id": 79,
+    "Nombre": "Lonas / Stencil"
+  },
+  {
+    "Id": 80,
+    "Nombre": "Manifiestos"
+  },
+  {
+    "Id": 81,
+    "Nombre": "Mantenimiento Eléctrico"
+  },
+  {
+    "Id": 82,
+    "Nombre": "Mantenimiento Hidrosanitario"
+  },
+  {
+    "Id": 83,
+    "Nombre": "Otros Servicios Tarifados FM"
+  },
+  {
+    "Id": 84,
+    "Nombre": "Ratificación de Invasión"
+  },
+  {
+    "Id": 85,
+    "Nombre": "Rondín - DANF"
+  },
+  {
+    "Id": 86,
+    "Nombre": "Servicios al Interior del Inmueble"
+  },
+  {
+    "Id": 87,
+    "Nombre": "Usos de Suelo"
+  }
+]

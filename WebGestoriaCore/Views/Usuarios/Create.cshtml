@@ -1,0 +1,156 @@
+﻿@{
+    ViewData["Title"] = "Crear Usuario";
+}
+
+<style>
+    .label-blue {
+        color: #004a99;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 2px;
+        display: block;
+    }
+
+    .form-control-custom {
+        border: 1px solid #ced4da;
+        padding: 6px 12px;
+        width: 100%;
+        border-radius: 4px;
+    }
+
+    .card-header-custom {
+        background-color: #fff;
+        border-bottom: 2px solid #004a99;
+        color: #004a99;
+        font-weight: bold;
+    }
+
+    .section-title {
+        font-size: 0.9rem;
+        color: #666;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-sm">
+        <div class="card-header card-header-custom">
+            <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Crear nuevo usuario</h4>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-octagon me-2"></i> @ViewBag.Error
+                </div>
+            }
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+                    @* --- DATOS DE ACCESO --- *@
+                    <div class="col-md-6">
+                        <h6 class="section-title">Datos de Acceso</h6>
+
+                        <label class="label-blue">Nombre de Usuario</label>
+                        <input type="text" name="Username" class="form-control-custom" placeholder="Ej: jsmith" required maxlength="8" />
+
+                        <label class="label-blue mt-3">Contraseña</label>
+                        <input type="password" name="Password" class="form-control-custom" required />
+
+                        <label class="label-blue mt-3">Rol del Sistema</label>
+                        <select name="Rol" class="form-select" required>
+                            <option value="Usuario interno">Usuario interno</option>
+                            <option value="Usuario externo">Usuario externo</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+
+                        <label class="label-blue mt-3">Nivel de Permisos</label>
+                        <select name="Nivel" class="form-select">
+                            <option value="1">Nivel 1 - Solo Lectura</option>
+                            <option value="2">Nivel 2 - Edición Parcial</option>
+                            <option value="3">Nivel 3 - Control Total</option>
+                        </select>
+
+                        <label class="label-blue mt-3">Estado del Usuario</label>
+                        <select name="Status" class="form-select">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+
+                    @* --- INFORMACIÓN PERSONAL Y PUESTO --- *@
+                    <div class="col-md-6">
+                        <h6 class="section-title">Información Personal y Perfil</h6>
+
+                        <label class="label-blue">Nombre(s)</label>
+                        <input type="text" name="Nombre" class="form-control-custom" required maxlength="30" />
+
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="label-blue mt-3">Primer Apellido</label>
+                                <input type="text" name="Apellido1" class="form-control-custom" maxlength="30" />
+                            </div>
+                            <div class="col-6">
+                                <label class="label-blue mt-3">Segundo Apellido</label>
+                                <input type="text" name="Apellido2" class="form-control-custom" maxlength="30" />
+                            </div>
+                        </div>
+
+                        <label class="label-blue mt-3">Puesto / Cargo</label>
+                        @* Si "Puesto" en BD es un ID (como GFlores = 52), cambia los value por los IDs reales del catálogo de puestos.
+                           Si es texto libre, déjalo así. *@
+                        <select name="Puesto" class="form-select">
+                            <option value="">Seleccione puesto...</option>
+                            <option value="Managing Director">Managing Director</option>
+                            <option value="Subdirector Administrativo">Subdirector Administrativo</option>
+                            <option value="Coordinador de Gestoría">Coordinador de Gestoría</option>
+                            <option value="Sistemas">Sistemas</option>
+                            <option value="Cliente">Cliente</option>
+                            <option value="Director">Director</option>
+                        </select>
+
+                        @* ClaveEjecutivo: hoy NO se persiste (no hay columna en cgusuarios ni parámetro en el SP usuariosInsert).
+                           Si no se usa, puedes eliminar este bloque. *@
+                        <label class="label-blue mt-3">Clave Ejecutivo</label>
+                        <input type="text" name="ClaveEjecutivo" class="form-control-custom" placeholder="Clave interna" />
+                    </div>
+
+                    @* --- CONTACTO Y EXTRAS --- *@
+                    <div class="col-12 mt-0">
+                        <h6 class="section-title">Contacto y Configuración Adicional</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="label-blue">Correo Electrónico</label>
+                                <input type="email" name="Email" class="form-control-custom" placeholder="correo@ejemplo.com" maxlength="70" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="label-blue">Teléfono de Contacto</label>
+                                <input type="text" name="Telefono" class="form-control-custom" placeholder="10 dígitos" maxlength="35" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="label-blue">¿Puede Cancelar CFDI?</label>
+                                <select name="CancelarCFDI" class="form-select">
+                                    <option value="0">No Permitido</option>
+                                    <option value="1">Permitido</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 border-top pt-4 text-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 me-2">
+                        <i class="bi bi-arrow-left"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary shadow-sm px-5">
+                        <i class="bi bi-save me-2"></i>Guardar Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

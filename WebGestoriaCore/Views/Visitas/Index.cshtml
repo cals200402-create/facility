@@ -1,0 +1,79 @@
+﻿@using Gestoria.Model
+@model IEnumerable<Inmuebles>
+
+@{
+    ViewData["Title"] = "Visitas Inmuebles";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-6 d-inline-flex align-items-center gap-2">
+                <h5 class="text-primary-emphasis fw-bold">@ViewBag.Title</h5>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-4" id="divBuscar">
+                <label for="buscar" class="form-label">Folio | Dirección | Fecha | Estado</label>
+                <input id="buscar" class="form-control form-control-sm" />
+            </div>
+            <div class="col-sm-6 gap-2 d-md-flex justify-content-md-start align-items-end">
+                <button onclick="return Buscar()" class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="top" title="Buscar...">
+                    <span class="visually-hidden">Buscar</span>
+                    <i class="bi bi-search"></i>
+                </button>
+                <button onclick="return Limpiar()" class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="top" title="Limpiar...">
+                    <span class="visually-hidden">Limpiar</span>
+                    <i class="bi bi-eraser"></i>
+                </button>
+            </div>
+        </div>
+        <br />
+        <div id="lstInm">
+            @await Html.PartialAsync("lstVisitaInmueble", Model)
+        </div>
+    </div>
+    <div class="card-footer"></div>
+</div>
+
+<script>
+    function Buscar() {
+        var buscar = $("#buscar").val().toUpperCase().trim();
+        var clasificacion = $("#clasificacion option:selected").text()
+
+        // Nota: La tabla 'lstInmuebles' debe estar definida dentro de la vista parcial 'lstVisitaInmueble'
+        var table = document.getElementById("lstInmuebles");
+
+        for (var i = 0, row; row = table.rows[i]; i++) {
+            cells = row.getElementsByTagName('td');
+            if (!cells.length) {
+                continue;
+            }
+
+            // Obtiene los valores de las primeras 4 columnas para filtrar
+            var customerId = cells[0].innerHTML;
+            var customerId2 = cells[1].innerHTML;
+            var customerId3 = cells[2].innerHTML;
+            var customerId4 = cells[3].innerHTML;
+
+            // Lógica de filtrado
+            if (customerId.toUpperCase().trim().includes(buscar) ||
+                customerId2.toUpperCase().trim().includes(buscar) ||
+                customerId3.toUpperCase().trim().includes(buscar) ||
+                customerId4.toUpperCase().trim().includes(buscar))
+                row.style.display = '';
+            else
+                row.style.display = 'none';
+        }
+    }
+
+    function Limpiar() {
+        var table = document.getElementById("lstInmuebles");
+        for (var i = 0, row; row = table.rows[i]; i++) {
+            row.style.display = '';
+        }
+        $("#buscar").val(""); // Agregado opcionalmente para limpiar el input visualmente también
+    }
+</script>

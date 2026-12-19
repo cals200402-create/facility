@@ -1,0 +1,109 @@
+﻿@model WebGestoriaCore.Controllers.ServicioModel
+
+@{
+    ViewData["Title"] = "Nuevo Tipo de Servicio";
+
+    // Lista completa extraída de tus imágenes
+    var unidadesMedida = new List<string>
+    {
+        "Inmueble", "m2", "Servicio", "Puerta", "Ventana", "Pieza", "Hasta 300 m2",
+        "4 chapas o 3 chapas y una cadena con candado", "3 chapas, 1 cadena y 1 candado",
+        "Combinación / llaves", "Velador 12 hrs", "Velador 24 hrs",
+        "100 m2 y hasta 14m3 de retiro de basura o materiales", "Litros",
+        "metro cuadrado", "metro lineal", "metro cubico", "Caseta", "Registro",
+        "Marco", "Kilometro", "500 m2 y hasta 24m3 de retiro de basura o materiales",
+        "Hasta 600 m2", "6 chapas o 5 chapas y una cadena con candado"
+    };
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold text-dark">Nuevo Tipo de Servicio</h2>
+
+    <div class="card shadow-sm p-4 mt-3 border-0">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label text-muted fw-bold">Servicio</label>
+                <select name="servicio" class="form-select" required>
+                    <option value="" disabled selected>-- Seleccione un servicio --</option>
+                    @if (ViewBag.Servicios != null)
+                    {
+                        foreach (var s in ViewBag.Servicios)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted fw-bold">CodigoServicio</label>
+                    <input type="text" name="codigo" class="form-control" placeholder="37000..." required />
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted fw-bold">NombreTipoServicio</label>
+                    <input type="text" name="nombre" class="form-control" placeholder="Nombre..." required />
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <h5 class="text-primary fw-bold">Precio Minorista</h5>
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Unidad de Medida</label>
+                    <select name="unidad_min" class="form-select">
+                        @foreach (var unidad in unidadesMedida)
+                        {
+                            <option value="@unidad">@unidad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">PU Proveedor</label>
+                    <input type="number" step="0.01" name="pu_prov_min" class="form-control" placeholder="0.00" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">PU Lomelin</label>
+                    <input type="number" step="0.01" class="form-control" placeholder="0.00" disabled />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Penalización</label>
+                    <input type="number" step="0.01" name="penal_min" class="form-control" placeholder="0.00" />
+                </div>
+            </div>
+
+            <h5 class="text-primary fw-bold">Precio Mayorista</h5>
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Unidad de Medida</label>
+                    <select name="unidad_may" class="form-select">
+                        @foreach (var unidad in unidadesMedida)
+                        {
+                            <option value="@unidad">@unidad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">PU Proveedor</label>
+                    <input type="number" step="0.01" name="pu_prov_may" class="form-control" placeholder="0.00" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">PU Lomelin</label>
+                    <input type="number" step="0.01" class="form-control" placeholder="0.00" disabled />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Penalización</label>
+                    <input type="number" step="0.01" name="penal_may" class="form-control" placeholder="0.00" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success px-4 me-2" style="background-color: #00a65a; border: none;">Guardar</button>
+                <a asp-action="Index" class="btn btn-secondary px-4" style="background-color: #6c757d; border: none;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

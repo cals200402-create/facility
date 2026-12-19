@@ -1,0 +1,238 @@
+﻿@{
+    ViewData["Title"] = "Reporte de pagos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<head>
+
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            OnChangeRadio()
+            $("#inputTodo").prop('checked', true);
+            $('.divFecha').hide();
+        });
+    </script>
+
+</head>
+<div class="card min-vh-100">
+    @try
+    {
+        <div class="card-header">
+            <span class="text-primary-emphasis fw-bold">@ViewBag.Title</span>
+        </div>
+        <div class="card-body">
+            <form asp-controller="HonorariosPagosReporte" asp-action="Index" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputSucursal" class="form-check-input" value="1" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputSucursal">Sucursal</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputEstado" class="form-check-input" value="2" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputEstado">Estado</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputFacturas" class="form-check-input" value="3" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputFacturas">Carta factura</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="inputTodo" id="inputTodo" onchange="OnChangeCheck()" value="true">
+                            <label class="form-check-label" for="inputTodo">Todo el periodo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="form-group col-md-4">
+                        <label id="labelSelecciona" class="control-label">Selecciona</label>
+                        <select id="selectDatosSelect" name="selectDatosSelect" class="form-control form-control-sm"></select>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="control-label">Periodo</label>
+                        <input type="number" name="inputPeriodo" onchange="return OnChangePeriodo()" id="inputPeriodo" class="form-control form-control-sm" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div id="divFechaIni" class="form-group col-md-4 divFecha">
+                        <label class="control-label">Fecha inicial</label>
+                        <input id="inputDateIni" name="inputDateIni" onchange="return OnChangeFecha()" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" type="date" />
+                    </div>
+                    <div id="divFechaFin" class="form-group col-md-4 divFecha">
+                        <label class="control-label">Fecha final</label>
+                        <input id="inputDateFin" name="inputDateFin" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" type="date" />
+                    </div>
+                </div>
+                <hr />
+                <div class="row mb-2">
+                    <div class="form-group col-md-12">
+                        <button type="submit" class="btn btn-primary">Generar reporte</button>
+                    </div>
+                </div>
+                @if (ViewBag.Reporte != null && ViewBag.Reporte)
+                {
+                    <div id="contenedor-reporte">
+                        @await Html.PartialAsync("_ReporteParcial")
+                    </div>
+                }
+
+            </form>
+        </div>
+        <div class="card-footer"></div>
+    }
+    catch (Exception e)
+    {
+
+    }
+</div>
+
+
+@*<iframe id="txtArea1" style="display:none"></iframe>*@
+
+@* @section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} *@
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        console.log('@Url.Action("GetReport", "HonorariosPagosReporte")');
+    });
+    function OnChangeRadio() {
+        var Filtro = 0;
+        var inputPeriodo = $("#inputPeriodo").val();
+        var inputSucursal = $("#inputSucursal").prop('checked');
+        var inputEstado = $("#inputEstado").prop('checked');
+        var inputFacturas = $("#inputFacturas").prop('checked');
+
+        if (inputSucursal)
+            Filtro = 1;
+        if (inputEstado)
+            Filtro = 2;
+        if (inputFacturas)
+            Filtro = 3;
+
+        var url = '@Url.Action("ChangeSelect")';
+        $.getJSON(url, {
+            Periodo: inputPeriodo,
+            Filtro: Filtro
+        }, function (data) {
+            var item = "";
+            $("#selectDatosSelect").empty();
+            $.each(data, function (i, result) {
+                item += '<option value="' + result.value + '">' + result.text + '</option>'
+            });
+            $("#selectDatosSelect").html(item);
+
+        });
+    }
+
+
+    function OnChangeCheck() {
+        if (!$("#inputTodo").prop('checked'))
+            $('.divFecha').show();
+        else
+            $('.divFecha').hide();
+    }
+
+    function OnChangePeriodo() {
+        OnChangeRadio();
+        var inputPeriodo = $("#inputPeriodo").val();
+
+        var inputDateIni = $("#inputDateIni").val().split('-');
+        $("#inputDateIni").val(inputPeriodo + '-' + inputDateIni[1] + '-' + inputDateIni[2]);
+
+        var inputDateFin = $("#inputDateFin").val().split('-');
+        $("#inputDateFin").val(inputPeriodo + '-' + inputDateFin[1] + '-' + inputDateFin[2]);
+    }
+
+    function OnChangeFecha() {
+        var inputPeriodo = $("#inputPeriodo").val();
+
+        var inputDateIni = $("#inputDateIni").val().split('-');
+        $("#inputDateIni").val(inputPeriodo + '-' + inputDateIni[1] + '-' + inputDateIni[2]);
+
+        var inputDateFin = $("#inputDateFin").val().split('-');
+        $("#inputDateFin").val(inputPeriodo + '-' + inputDateFin[1] + '-' + inputDateFin[2]);
+    }
+
+    function GetDatosSelect() {
+        alert('xdxd');
+    @ViewBag.Reporte = true;
+    }
+
+
+    function GetDatosSelect2() {
+        $('#divDatos').empty();
+        var inputPeriodo = $("#inputPeriodo").val();
+        var selectDatosSelect = $("#selectDatosSelect").val();
+        var inputDateIni = 0;
+        var inputDateFin = 0;
+        var PeriodoTodo = false;
+        if ($("#inputTodo").prop('checked')) {
+            var inputDateIni = $("#inputDateIni").val();
+            var inputDateFin = $("#inputDateFin").val();
+            var PeriodoTodo = true;
+        }
+        var Filtro = 0;
+        if (inputSucursal)
+            Filtro = 1;
+        if (inputEstado)
+            Filtro = 2;
+        if (inputFacturas)
+            Filtro = 3;
+
+        var url = '@Url.Action("ConsultaDatos")';
+        $.get(url, {
+            Periodo: inputPeriodo,
+            DatosSelect: selectDatosSelect,
+            DateIni: inputDateIni,
+            inputDateFin: inputDateFin,
+            Filtro: Filtro,
+            PeriodoTodo: PeriodoTodo
+        }, function (result) {
+            return result;
+            // $('#divDatos').html(result);
+        }
+        );
+    }
+
+    function exportTableToExcel(tableID, filename = @DateTime.Now.ToString("yyyyMMdd")) {
+        fnExcelReport(tableID);
+
+        var downloadLink;
+        var dataType = 'application/vnd.ms-excel';
+        var tableSelect = document.getElementById(tableID);
+        var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+
+        // Specify file name
+        filename = filename ? filename + '.xls' : 'excel_data.xls';
+
+        // Create download link element
+        downloadLink = document.createElement("a");
+
+        document.body.appendChild(downloadLink);
+
+        if (navigator.msSaveOrOpenBlob) {
+            var blob = new Blob(['ufeff', tableHTML], {
+                type: dataType
+            });
+            navigator.msSaveOrOpenBlob(blob, filename);
+        } else {
+            // Create a link to the file
+            downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+
+            // Setting the file name
+            downloadLink.download = filename;
+
+            //triggering the function
+            downloadLink.click();
+        }
+    }
+</script>

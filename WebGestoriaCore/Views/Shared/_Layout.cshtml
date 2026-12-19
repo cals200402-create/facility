@@ -1,0 +1,520 @@
+﻿@using System.Security.Claims
+@{
+    // ⭐ Extraemos el nombre de la cartera y del usuario de la sesión actual
+    var nombreCarteraActual = Context.User.FindFirst("nombreCartera")?.Value ?? "Sin Cartera";
+    var nombreUsuarioActual = Context.User.FindFirst("FullName")?.Value ?? "Usuario";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WebGestoriaCore</title>
+
+    <!-- ⭐ EVITAR CACHÉ PARA QUE EL NOMBRE DE LA CARTERA SE ACTUALICE -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/smoothness/jquery-ui.min.css" integrity="sha512-Mvnc3gzZhD8rZtNMHJkotZpdfvAHunpqankLPnj3hXpphETXpxbfr4+oNMOzF179JYu8B8/EqruGdpsH5fNYww==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kartik-v/bootstrap-fileinput@5.5.0/css/fileinput.min.css" media="all" type="text/css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebGestoriaCore.styles.css" asp-append-version="true" />
+
+    <style>
+            /* ============================================= */
+            /* ESTILOS ORIGINALES                            */
+            /* ============================================= */
+            .tbodyDiv {
+                min-height: 400px;
+                max-height: clamp(5em,10vh,600px);
+                overflow: auto;
+            }
+
+            .sticky-top {
+                z-index: 2 !important;
+            }
+
+            .navGest {
+                background-color: #003366 !important;
+            }
+
+            .footr {
+                background-color: #003366 !important;
+                min-height: 50px;
+            }
+
+            .table-auto-width th, .table-auto-width td {
+                width: auto;
+                white-space: nowrap;
+            }
+
+            .table thead {
+                background-color: #212529 !important;
+                color: white;
+            }
+
+            .main-container {
+                background-color: #f8f9fa;
+            }
+
+            /* ============================================= */
+            /* MEJORAS CSS ELEGANTES                         */
+            /* ============================================= */
+            .navGest {
+                position: relative;
+                background: linear-gradient(135deg, #003366 0%, #002a52 100%) !important;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+                box-shadow: 0 4px 12px rgba(0, 20, 40, 0.3);
+            }
+
+                .navGest::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5), transparent);
+                }
+
+                .navGest::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 10%;
+                    right: 10%;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                }
+
+                .navGest .navbar-brand {
+                    font-weight: 500;
+                    letter-spacing: 0.5px;
+                    position: relative;
+                    padding: 0.5rem 0;
+                }
+
+                    .navGest .navbar-brand:first-of-type {
+                        border-right: 1px solid rgba(255, 255, 255, 0.2);
+                        padding-right: 1rem;
+                        margin-right: 0.5rem;
+                    }
+
+                .navGest .nav-link {
+                    position: relative;
+                    padding: 0.5rem 1.2rem !important;
+                    margin: 0 0.2rem;
+                    border-radius: 4px;
+                    font-weight: 500;
+                    letter-spacing: 0.3px;
+                    transition: all 0.2s ease;
+                }
+
+                    .navGest .nav-link:hover {
+                        background-color: rgba(255, 255, 255, 0.08);
+                    }
+
+                    .navGest .nav-link::after {
+                        content: '';
+                        position: absolute;
+                        bottom: 0;
+                        left: 20%;
+                        right: 20%;
+                        height: 2px;
+                        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5), transparent);
+                        opacity: 0;
+                        transition: opacity 0.2s ease;
+                    }
+
+                    .navGest .nav-link:hover::after {
+                        opacity: 1;
+                    }
+
+            .footr {
+                position: relative;
+                background: linear-gradient(135deg, #003366 0%, #002a52 100%) !important;
+                border-top: 2px solid rgba(255, 255, 255, 0.15) !important;
+            }
+
+                .footr::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.3), transparent);
+                }
+
+                .footr span {
+                    font-size: 0.95rem;
+                    letter-spacing: 0.5px;
+                    opacity: 0.95;
+                    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+                    position: relative;
+                    display: inline-block;
+                    padding: 0 1rem;
+                }
+
+                    .footr span::before,
+                    .footr span::after {
+                        content: '•';
+                        position: absolute;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        color: rgba(255, 255, 255, 0.3);
+                        font-size: 1rem;
+                    }
+
+                    .footr span::before {
+                        left: 0;
+                    }
+
+                    .footr span::after {
+                        right: 0;
+                    }
+
+            .main-container {
+                background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f5 100%);
+                position: relative;
+            }
+
+                .main-container::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 4px;
+                    background: linear-gradient(90deg, #003366, #4a90e2, #003366);
+                    opacity: 0.3;
+                }
+
+            main.container {
+                background-color: #ffffff;
+                border-radius: 8px 8px 0 0;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+                padding: 2rem !important;
+                border: 1px solid rgba(0, 51, 102, 0.05);
+                position: relative;
+                z-index: 1; /* Aseguramos que el main quede debajo del header */
+            }
+
+                main.container::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 3px;
+                    background: linear-gradient(90deg, #003366, #4a90e2, #003366);
+                    border-radius: 8px 8px 0 0;
+                }
+
+            .table {
+                border-collapse: separate;
+                border-spacing: 0;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            }
+
+                .table thead {
+                    background: linear-gradient(135deg, #2c3e50 0%, #1a2632 100%) !important;
+                    border-bottom: 2px solid #003366;
+                }
+
+                    .table thead th {
+                        padding: 12px 8px !important;
+                        font-weight: 600;
+                        font-size: 0.85rem;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        border: none !important;
+                        position: relative;
+                    }
+
+                        .table thead th::after {
+                            content: '';
+                            position: absolute;
+                            right: 0;
+                            top: 25%;
+                            bottom: 25%;
+                            width: 1px;
+                            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.2), transparent);
+                        }
+
+                        .table thead th:last-child::after {
+                            display: none;
+                        }
+
+                .table tbody tr {
+                    transition: all 0.2s ease;
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+                }
+
+                    .table tbody tr:hover {
+                        background-color: rgba(0, 51, 102, 0.02);
+                    }
+
+                .table tbody td {
+                    padding: 10px 8px !important;
+                    vertical-align: middle;
+                }
+
+            .tbodyDiv {
+                scrollbar-width: thin;
+                scrollbar-color: #003366 #e0e0e0;
+                border-radius: 8px;
+            }
+
+                .tbodyDiv::-webkit-scrollbar {
+                    width: 8px;
+                    height: 8px;
+                }
+
+                .tbodyDiv::-webkit-scrollbar-track {
+                    background: #f0f0f0;
+                    border-radius: 8px;
+                }
+
+                .tbodyDiv::-webkit-scrollbar-thumb {
+                    background: #003366;
+                    border-radius: 8px;
+                    border: 2px solid #f0f0f0;
+                }
+
+                    .tbodyDiv::-webkit-scrollbar-thumb:hover {
+                        background: #002244;
+                    }
+
+            #imgLogo {
+                transition: all 0.2s ease;
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+                border-radius: 4px;
+            }
+
+                #imgLogo:hover {
+                    filter: drop-shadow(0 4px 8px rgba(0, 51, 102, 0.4));
+                }
+
+            .dropdown-menu {
+                border: none;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+                border-radius: 8px;
+                padding: 0.5rem 0;
+                border: 1px solid rgba(0, 51, 102, 0.1);
+            }
+
+            .dropdown-header {
+                font-size: 0.9rem;
+                color: #003366 !important;
+                padding: 0.5rem 1rem;
+                font-weight: 600;
+                background: rgba(0, 51, 102, 0.02);
+                border-bottom: 1px solid rgba(0, 51, 102, 0.05);
+            }
+
+            .dropdown-item {
+                padding: 0.5rem 1rem;
+                transition: all 0.2s ease;
+                font-size: 0.9rem;
+                border-left: 3px solid transparent;
+            }
+
+                .dropdown-item:hover {
+                    background-color: rgba(0, 51, 102, 0.02);
+                    border-left-color: #003366;
+                    padding-left: 1.3rem;
+                }
+
+            .btn-outline-light {
+                border-width: 1px;
+                transition: all 0.2s ease;
+                border-radius: 20px;
+                padding: 0.375rem 1rem;
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(2px);
+            }
+
+                .btn-outline-light:hover {
+                    background-color: rgba(255, 255, 255, 0.15);
+                    border-color: rgba(255, 255, 255, 0.8);
+                    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+                }
+
+            #layoutACarteraNombre {
+                font-size: 0.95rem;
+                padding: 0.4rem 1rem;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.05);
+                transition: all 0.2s ease;
+                display: inline-block;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+                #layoutACarteraNombre:hover {
+                    background: rgba(255, 255, 255, 0.12);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.05);
+                }
+
+            .card {
+                position: relative;
+                overflow: hidden;
+                border: none;
+                border-radius: 8px;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            }
+
+                .card::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    height: 2px;
+                    background: linear-gradient(90deg, transparent, #003366, #4a90e2, #003366, transparent);
+                    transform: translateX(-100%);
+                    transition: transform 0.3s ease;
+                }
+
+                .card:hover::after {
+                    transform: translateX(0);
+                }
+
+            @@media (max-width: 768px) {
+                .navGest .navbar-brand:first-of-type {
+                    border-right: none;
+                    padding-right: 0;
+                    margin-right: 0;
+                }
+
+                main.container {
+                    padding: 1rem !important;
+                }
+
+                #layoutACarteraNombre {
+                    margin: 0.5rem 0;
+                    text-align: center;
+                    display: block;
+                }
+
+                .footr span::before,
+                .footr span::after {
+                    display: none;
+                }
+            }
+
+            /* Ocultar elementos del menú */
+            .navbar-nav .nav-link:contains("SERVICIOS"),
+            .navbar-nav .nav-link:contains("PROVEEDOR ADMVO"),
+            .navbar-nav .nav-link:contains("ADMON") {
+                display: none !important;
+            }
+
+            .navbar-nav a[href*="servicios"],
+            .navbar-nav a[href*="proveedor"],
+            .navbar-nav a[href*="admon"] {
+                display: none !important;
+            }
+
+            .navbar-nav li:has(a[href*="servicios"]),
+            .navbar-nav li:has(a[href*="proveedor"]),
+            .navbar-nav li:has(a[href*="admon"]) {
+                display: none !important;
+            }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="mb-0">
+    <!-- ⭐ HEADER CON Z-INDEX ALTO PARA QUE SIEMPRE ESTÉ POR ENCIMA -->
+    <header style="position: relative; z-index: 1050;">
+        <nav class="navbar navbar-expand-sm navGest navbar-dark navges fw-bold shadow">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img id="imgLogo" src="~/Images/logo-mini.png" alt="GestoriApp" height="50">
+                </a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    Facility Management
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    @await Component.InvokeAsync("Menu")
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <ul class="nav navbar-nav me-2 ms-auto">
+                            <li class="nav-item">
+                                <a id="layoutACarteraNombre" class="fw-bold text-white text-decoration-none" asp-area="" asp-controller="Cartera" asp-action="Index">
+                                    @nombreCarteraActual
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <div class="dropdown dropstart">
+                                    <button type="button" class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="bi bi-person-circle"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><span class="dropdown-header text-primary-emphasis fw-bold "> @nombreUsuarioActual</span></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-area="" asp-controller="Auth" asp-action="Logout">Cerrar sesión</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="btn btn-light btn-sm text-primary fw-bold" href="/Login">Iniciar sesión</a>
+                            </li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container-fluid main-container min-vh-100 p-0">
+        <main role="main" class="container bg-white shadow-sm border-start border-end min-vh-100 pt-3 pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top text-muted footr pt-1 pb-1">
+        <div class="container text-center mt-2 ">
+            <span class="fw-bold text-white"> &copy;  @DateTime.Now.Year - Facility Management, Powered by JAVV </span>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+            $(document).ready(function() {
+                $('.navbar-nav .nav-link').each(function() {
+                    var texto = $(this).text().trim().toUpperCase();
+                    if (texto === 'SERVICIOS' || texto === 'PROVEEDOR ADMVO.' || texto === 'ADMON') {
+                        $(this).closest('li').hide();
+                    }
+                });
+            });
+    </script>
+</body>
+</html>

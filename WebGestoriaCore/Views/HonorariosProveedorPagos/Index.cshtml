@@ -1,0 +1,182 @@
+﻿@model Gestoria.Model.FactDetalleGrl
+
+@{
+    ViewData["Title"] = "Pagos honorarios proveedor";
+}
+
+<header>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            //GetComprobante();
+            OnChangeRadio();
+        });
+    </script>
+
+</header>
+
+<h3>@ViewBag.Title</h3>
+<p>
+    <a asp-action="Create">Pagar</a>
+</p>
+<hr />
+<div class="row ">
+    <div class="col-md-12">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    <label class="control-label">Filtros</label>
+                    <div class="container row">
+                        <div class="radio col-md-6">
+                            <label class="control-label"><input onchange="return OnChangeRadio()" id="inputIdInmuebleFiltro" value="1" type="radio" name="radio" checked>@Html.DisplayNameFor(model => model.IdInmueble)</label>
+                        </div>
+                        <div class="radio col-md-6">
+                            @if (ViewBag.Colliers)
+                            {
+                                <label class="control-label"><input onchange="return OnChangeRadio()" id="inputClasificacionFiltro" value="2" type="radio" name="radio">@Html.DisplayNameFor(model => model.ClasificacionGentera)</label>
+                            }
+                            else
+                            {
+                                <label class="control-label"><input onchange="return OnChangeRadio()" id="inputClasificacionFiltro" value="2" type="radio" name="radio">@Html.DisplayNameFor(model => model.ClasificacionDylsa)</label>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-4" id="divIdInmueble">
+                    <label asp-for="IdInmueble" class="control-label"></label>
+                    <select onchange="return GetComprobante()" id="inputIdInmueble" asp-for="IdInmueble" class="form-control" asp-items="ViewBag.Inmuebles"></select>
+                    <span asp-validation-for="IdInmueble" class="text-danger"></span>
+                </div>
+                @if (ViewBag.Colliers)
+                {
+                    <div class="form-group col-md-4" id="divClasificacion">
+                        <label asp-for="ClasificacionGentera" class="control-label"></label>
+                        <select onchange="return GetComprobante()" id="inputClasificacion" asp-for="ClasificacionGentera" class="form-control" asp-items="ViewBag.Clasificacion"></select>
+                        <span asp-validation-for="ClasificacionGentera" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-group col-md-4" id="divClasificacion">
+                        <label asp-for="ClasificacionDylsa" class="control-label"></label>
+                        <select onchange="return GetComprobante()" id="inputClasificacion" asp-for="ClasificacionDylsa" class="form-control" asp-items="ViewBag.Clasificacion"></select>
+                        <span asp-validation-for="ClasificacionDylsa" class="text-danger"></span>
+                    </div>
+                }
+                <div class="form-group col-md-2">
+                    <label asp-for="Periodo" class="control-label"></label>
+                    <input onchange="return OnChangePeriodo()" id="inputPeriodo" asp-for="Periodo" class="form-control" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                    <span asp-validation-for="Periodo" class="text-danger"></span>
+                </div>
+            </div>
+
+            <br />
+
+            <div id="tablaComprobante">
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script type="text/javascript">
+    function OnChangeRadio() {
+        var inputIdInmuebleFiltro = $("#inputIdInmuebleFiltro").prop("checked");
+        var inputClasificacionFiltro = $("#inputClasificacionFiltro").prop("checked");
+
+        if (inputIdInmuebleFiltro && !inputClasificacionFiltro) {
+            $("#divIdInmueble").show();
+            $("#divClasificacion").hide();
+        }
+        else {
+            $("#divIdInmueble").hide();
+            $("#divClasificacion").show();
+        }
+        GetComprobante();
+    }
+
+    function OnChangePeriodo() {
+        SelectClasificacion();
+        SelectInmueble();
+
+        $('#tablaComprobante').empty();
+    }
+
+    function SelectClasificacion() {
+         var inputPeriodo = $("#inputPeriodo").val();
+            var url = '@Url.Action("ConsultaSelectClasificacion")';
+            $.getJSON(url, {
+                Periodo: inputPeriodo,
+                Pagada:1
+            }, function (data) {
+                var item = "";
+                $("#inputClasificacion").empty();
+                $.each(data, function (i, result) {
+                    item += '<option value="' + result.value + '">' + result.text + '</option>'
+                });
+               $("#inputClasificacion").html(item);
+            });
+    }
+
+    function SelectInmueble() {
+        var inputPeriodo = $("#inputPeriodo").val();
+        var url = '@Url.Action("ConsultaSelectInmueble")';
+        $.getJSON(url, {
+            Periodo: inputPeriodo,
+            Pagada: 1
+        }, function (data) {
+                var item = "";
+                $("#inputIdInmueble").empty();
+                $.each(data, function (i, result) {
+                    item += '<option value="' + result.value + '">' + result.text + '</option>'
+                });
+                $("#inputIdInmueble").html(item);
+            });
+    }
+
+
+    function GetComprobante()
+     {
+         var filtro = 0;
+         var inputIdInmuebleFiltro = $("#inputIdInmuebleFiltro").prop("checked");
+         var inputClasificacionFiltro = $("#inputClasificacionFiltro").prop("checked");
+         var inputIdInmueble = $("#inputIdInmueble").val();
+         var inputPeriodo = $("#inputPeriodo").val();
+         var inputClasificacion = $("#inputClasificacion").val();
+
+         if (inputIdInmuebleFiltro && !inputClasificacionFiltro) {
+             filtro = 1;
+         }
+         else {
+             filtro = 2;
+         }
+         $('#tablaComprobante').empty();
+
+         if (filtro == 0 || !$.isNumeric(inputPeriodo) || parseFloat(inputPeriodo) <= 1900 || parseFloat(inputPeriodo) >= 2100) {
+             return false;
+         }
+
+         if ((filtro == 1 && $.isNumeric(inputIdInmueble) && parseFloat(inputIdInmueble) > 0) || (filtro == 2 && inputClasificacion != null && inputClasificacion.length > 0)) {
+             var IdInmueble = $("#inputIdInmueble").val();
+             var Periodo = $("#inputPeriodo").val();
+             var url = '@Url.Action("ConsultaComprobanteIndex")';
+             $.get(url, {
+                 IdInmueble: IdInmueble,
+                 Clasificacion: inputClasificacion,
+                 Periodo: Periodo,
+                 Filtro: filtro
+             }, function (result) {
+
+                     $('#tablaComprobante').html(result);
+                 });
+         }
+    }
+
+</script>
+

@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+    Layout = "_LayoutBienvenida";
+}
+
+<style>
+    /* Contenedor de la imagen de fondo limpia */
+    .hero-bg {
+        /* Ruta a tu imagen de los edificios */
+        background-image: url('/Images/INICIO.jpeg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        /* Ajuste de altura dinámica:
+               100vh (toda la pantalla) menos el alto estimado del header y footer */
+        height: calc(100vh - 120px);
+        width: 100%;
+        display: block;
+        /* Opcional: un ligero filtro oscuro para que resalte la barra azul superior */
+        border-top: 2px solid #002244;
+    }
+
+    /* Quitamos cualquier margen extra del cuerpo para que la imagen pegue a los bordes */
+    body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+</style>
+
+<div class="hero-bg">
+    @* El contenido queda vacío porque el título ahora reside en la barra azul del Layout *@
+</div>

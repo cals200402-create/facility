@@ -1,0 +1,47 @@
+﻿@{
+    // 1. IMPORTANTE: Indicamos que use el Layout sin menú
+    Layout = "_Layout";
+    ViewData["Title"] = "Inicio";
+}
+
+@section Styles {
+    <style>
+        /* 2. Limpieza total de márgenes del cuerpo */
+        body, html {
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden;
+            background-color: #fff;
+        }
+
+        /* 3. Ajuste del contenedor principal para que la imagen sea completa */
+        .container, .container-fluid {
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+
+        /* 4. La imagen de los edificios */
+        .hero-banner {
+            /* Usamos la ruta correcta de tu carpeta Images */
+            background-image: url('@Url.Content("~/Images/Home.jpg")');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* Calculamos el alto restando el header y footer azules */
+            /* Si las barras miden 60px cada una, restamos 120px */
+            height: calc(100vh - 120px);
+            width: 100%;
+            display: block;
+            border-top: 2px solid #003366; /* Pequeña línea para suavizar el pegado */
+        }
+
+        /* Quitamos espacios que pone ASP.NET por defecto */
+        main {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+    </style>
+}
+
+@* 5. El div que muestra la imagen *@
+<div class="hero-banner"></div>

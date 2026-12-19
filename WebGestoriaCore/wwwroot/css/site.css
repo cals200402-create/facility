@@ -1,0 +1,82 @@
+/* Configuración Base */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    background-color: #f8f9fa; /* Color de fondo ligero como en la web */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- ESTILOS CORPORATIVOS LOMELÍN --- */
+
+/* Encabezado Azul Marino (Header) */
+.navbar-custom, .main-header {
+    background-color: #003366 !important; /* Azul Marino Lomelín */
+    color: white;
+    padding: 1rem;
+}
+
+/* Estilo de la Tabla (Headers negros) */
+.table thead {
+    background-color: #212529 !important; /* Encabezado oscuro */
+    color: white;
+}
+
+/* Botones de Acciones (Editar y Eliminar) */
+.btn-warning {
+    background-color: #ffc107 !important; /* Amarillo para Editar */
+    border: none;
+    font-weight: bold;
+    color: #000;
+}
+
+.btn-danger {
+    background-color: #dc3545 !important; /* Rojo para Eliminar */
+    border: none;
+}
+
+/* Botón Nuevo Tipo de Servicio */
+.btn-primary {
+    background-color: #007bff !important; /* Azul para el botón "Nuevo" */
+    border: none;
+    font-weight: bold;
+}
+
+/* Etiquetas de formulario (NombreTipoServicio, etc.) */
+.form-label {
+    color: #495057;
+    font-weight: 600;
+}
+
+/* Títulos de sección (Precio Minorista/Mayorista) */
+.text-primary {
+    color: #003366 !important; /* Azul marino para los subtítulos */
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 5px;
+    margin-top: 20px;
+}
+
+/* Footer (Pie de página azul) */
+.footer-custom {
+    background-color: #003366;
+    color: white;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+}

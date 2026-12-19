@@ -1,0 +1,327 @@
+﻿@model dynamic
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuevo Inmueble - Facility Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/smoothness/jquery-ui.min.css" integrity="sha512-Mvnc3gzZhD8rZtNMHJkotZpdfvAHunpqankLPnj3hXpphETXpxbfr4+oNMOzF179JYu8B8/EqruGdpsH5fNYww==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kartik-v/bootstrap-fileinput@5.5.0/css/fileinput.min.css" media="all" type="text/css" />
+    <link rel="stylesheet" href="/css/site.css" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.2/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <style>
+            .navGest {
+                background-color: rgba(11, 59, 126, 1);
+            }
+
+            .footr {
+                background-color: rgba(11, 59, 126, 1);
+                min-height: 50px;
+            }
+
+            .form-label {
+                font-weight: 500;
+                color: #495057;
+                margin-bottom: 0.25rem;
+                font-size: 0.85rem;
+            }
+
+            .card-header {
+                background-color: #f8f9fa;
+            }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <main role="main" class="flex-fill container mt-3">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorDB"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorDB"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form asp-action="Create" method="post" onsubmit="return OnSubmit()">
+            @Html.AntiForgeryToken()
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-sm-6">
+                            <h5 class="fw-bold mb-0" style="color: #003366;">Nuevo Inmueble</h5>
+                        </div>
+                        <div class="col-sm-6 text-end">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-floppy"></i> Guardar
+                            </button>
+                            <a asp-action="Index" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-arrow-return-left"></i> Regresar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Cartera + Folios -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Cartera <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="IDCARTERA" name="IDCARTERA" required>
+                                <option value="">Seleccione cartera...</option>
+                                @if (ViewBag.Carteras != null)
+                                {
+                                    foreach (System.Data.DataRow c in ViewBag.Carteras.Rows)
+                                    {
+                                        <option value="@c["IDCARTERA"]">@c["DESCRIPCIONCARTERA"]</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Folio Inmueble <span class="text-danger">*</span></label>
+                            <input class="form-control form-control-sm" type="text" id="folioinmueble" name="folioinmueble" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Folio Genérico</label>
+                            <input class="form-control form-control-sm" type="text" id="foliogenerico" name="foliogenerico" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Inventario</label>
+                            <select class="form-select form-select-sm" id="idInventario" name="idInventario">
+                                <option value="0">...</option>
+                                <option value="2">MAYORISTA</option>
+                                <option value="1">MINORISTA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary">Ubicación</h6>
+                    <hr class="mt-1 mb-3" />
+
+                    <!-- Fila 1 -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Calle</label>
+                            <input class="form-control form-control-sm" type="text" id="calle" name="calle" maxlength="100" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">No. Exterior</label>
+                            <input class="form-control form-control-sm" type="text" id="noext" name="noext" maxlength="100" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">No. Interior</label>
+                            <input class="form-control form-control-sm" type="text" id="noint" name="noint" maxlength="60" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Manzana</label>
+                            <input class="form-control form-control-sm" type="text" id="manzana" name="manzana" maxlength="60" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Lote</label>
+                            <input class="form-control form-control-sm" type="text" id="lote" name="lote" maxlength="60" />
+                        </div>
+                    </div>
+
+                    <!-- Fila 2 -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-2">
+                            <label class="form-label">Código Postal</label>
+                            <input class="form-control form-control-sm" type="text" id="cp" name="cp" maxlength="5" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Colonia</label>
+                            <input class="form-control form-control-sm" type="text" id="colonia" name="colonia" maxlength="100" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Alcaldía/Municipio</label>
+                            <input class="form-control form-control-sm" type="text" id="municipio" name="municipio" maxlength="50" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select form-select-sm" id="estado" name="estado">
+                                <option value="">...</option>
+                                <option value="AGUASCALIENTES">AGUASCALIENTES</option>
+                                <option value="BAJA CALIFORNIA">BAJA CALIFORNIA</option>
+                                <option value="BAJA CALIFORNIA SUR">BAJA CALIFORNIA SUR</option>
+                                <option value="CAMPECHE">CAMPECHE</option>
+                                <option value="CHIAPAS">CHIAPAS</option>
+                                <option value="CHIHUAHUA">CHIHUAHUA</option>
+                                <option value="COAHUILA DE ZARAGOZA">COAHUILA DE ZARAGOZA</option>
+                                <option value="COLIMA">COLIMA</option>
+                                <option value="DISTRITO FEDERAL">DISTRITO FEDERAL</option>
+                                <option value="DURANGO">DURANGO</option>
+                                <option value="ESTADO DE MÉXICO">ESTADO DE MÉXICO</option>
+                                <option value="GUANAJUATO">GUANAJUATO</option>
+                                <option value="GUERRERO">GUERRERO</option>
+                                <option value="HIDALGO">HIDALGO</option>
+                                <option value="JALISCO">JALISCO</option>
+                                <option value="MICHOACÁN DE OCAMPO">MICHOACÁN DE OCAMPO</option>
+                                <option value="MORELOS">MORELOS</option>
+                                <option value="NAYARIT">NAYARIT</option>
+                                <option value="NUEVO LEÓN">NUEVO LEÓN</option>
+                                <option value="OAXACA">OAXACA</option>
+                                <option value="PUEBLA">PUEBLA</option>
+                                <option value="QUERÉTARO">QUERÉTARO</option>
+                                <option value="QUINTANA ROO">QUINTANA ROO</option>
+                                <option value="SAN LUIS POTOSÍ">SAN LUIS POTOSÍ</option>
+                                <option value="SINALOA">SINALOA</option>
+                                <option value="SONORA">SONORA</option>
+                                <option value="TABASCO">TABASCO</option>
+                                <option value="TAMAULIPAS">TAMAULIPAS</option>
+                                <option value="TLAXCALA">TLAXCALA</option>
+                                <option value="VERACRUZ">VERACRUZ</option>
+                                <option value="YUCATÁN">YUCATÁN</option>
+                                <option value="ZACATECAS">ZACATECAS</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fila 3 -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Entre Calle</label>
+                            <input class="form-control form-control-sm" type="text" id="referencia_calle" name="referencia_calle" maxlength="500" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Y Calle</label>
+                            <input class="form-control form-control-sm" type="text" id="referencia_calle2" name="referencia_calle2" maxlength="245" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Latitud</label>
+                            <input class="form-control form-control-sm" type="text" id="latitud" name="latitud" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Longitud</label>
+                            <input class="form-control form-control-sm" type="text" id="longitud" name="longitud" />
+                        </div>
+                    </div>
+
+                    <!-- Link Maps -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Link Maps</label>
+                            <textarea class="form-control form-control-sm" id="link_maps" name="link_maps" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary">Características</h6>
+                    <hr class="mt-1 mb-3" />
+
+                    <!-- Fila Características 1 -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Posesión</label>
+                            <select class="form-select form-select-sm" id="id_b_cg_inmuebles_estatus" name="id_b_cg_inmuebles_estatus">
+                                <option value="0">...</option>
+                                <option value="2">ENTREGA DE LLAVES A BRÓKER REPARADOR</option>
+                                <option value="6">ENTREGA DE LLAVES A SEGURIDAD</option>
+                                <option value="1">ENTREGA DE LLAVES A VENTAS</option>
+                                <option value="7">INMUEBLE ENTREGADO</option>
+                                <option value="8">INVADIDO</option>
+                                <option value="3">LOMELIN</option>
+                                <option value="5">NO VISITADA</option>
+                                <option value="4">PRIMERA VISITA</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Clasificación</label>
+                            <select class="form-select form-select-sm" id="id_b_cg_clasificacion" name="id_b_cg_clasificacion">
+                                <option value="0">...</option>
+                                <option value="7">Bodega</option>
+                                <option value="1">Casa</option>
+                                <option value="2">Casa en condominio</option>
+                                <option value="3">Departamento</option>
+                                <option value="4">Edificio de oficinas</option>
+                                <option value="5">Hotel</option>
+                                <option value="8">Local comercial</option>
+                                <option value="6">Terreno</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Región</label>
+                            <select class="form-select form-select-sm" id="id_b_cg_region" name="id_b_cg_region">
+                                <option value="0">...</option>
+                                <option value="5">Bajío</option>
+                                <option value="1">Metropolitana norte</option>
+                                <option value="2">Metropolitana sur</option>
+                                <option value="8">Noreste</option>
+                                <option value="3">Noroeste</option>
+                                <option value="4">Occidente</option>
+                                <option value="7">Sur</option>
+                                <option value="6">Sureste</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fila Características 2 (AQUÍ ESTÁ EL CAMBIO CLAVE) -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">M2 Terreno</label>
+                            <input id="m2_terreno" class="form-control form-control-sm" type="text" inputmode="decimal" name="m2_terreno" value="0.00" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">M2 Construcción</label>
+                            <input id="m2_construccion" class="form-control form-control-sm" type="text" inputmode="decimal" name="m2_construccion" value="0.00" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">M2 Estacionamiento</label>
+                            <input id="m2_estacionamiento" class="form-control form-control-sm" type="text" inputmode="decimal" name="m2_estacionamiento" value="0.00" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cajones Estacionamiento</label>
+                            <input class="form-control form-control-sm" type="number" step="1" min="0" id="cajones_estacionamiento" name="cajones_estacionamiento" value="0" />
+                        </div>
+                    </div>
+
+                    <!-- Comentario -->
+                    <div class="row g-3 mt-2">
+                        <div class="col-12">
+                            <label class="form-label">Comentario</label>
+                            <textarea class="form-control form-control-sm" rows="3" id="comentario" name="comentario"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="text/javascript">
+            function OnSubmit() {
+                // Ya no es necesario limpiar comas, pero por seguridad:
+                var terreno = $("#m2_terreno").val();
+                var construccion = $("#m2_construccion").val();
+                var estacionamiento = $("#m2_estacionamiento").val();
+
+                if (terreno) $("#m2_terreno").val(terreno.replace(/,/g, ''));
+                if (construccion) $("#m2_construccion").val(construccion.replace(/,/g, ''));
+                if (estacionamiento) $("#m2_estacionamiento").val(estacionamiento.replace(/,/g, ''));
+
+                return true;
+            }
+
+            // Auto-mayúsculas en campos importantes
+            document.getElementById('folioinmueble').addEventListener('blur', function() {
+                this.value = this.value.toUpperCase();
+            });
+            document.getElementById('foliogenerico').addEventListener('blur', function() {
+                this.value = this.value.toUpperCase();
+            });
+    </script>
+</body>
+</html>

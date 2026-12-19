@@ -1,0 +1,136 @@
+﻿@using Gestoria.Model
+@model IEnumerable<FactDetalleGrl>
+<style>
+    .tbodyDiv {
+        min-height: 400px;
+        overflow: auto;
+        max-height: 70vh;
+    }
+
+    th, td {
+        vertical-align: middle;
+    }
+
+    td {
+        font-size: 9pt;
+    }
+
+    .sticky-top {
+        z-index: 2 !important;
+    }
+</style>
+<div class="table-responsive-sm tbodyDiv">
+    <table class="table table-sm table-striped table-hover">
+        <thead class="sticky-top bg-white">
+            <tr class="table-primary text-center shadow">
+                <th>
+                    @Html.DisplayNameFor(model => model.Fecha)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.NombreInmueble)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.NoFacturaComprobante)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Tramite)
+                </th>
+                @if (!ViewBag.Colliers)
+                {
+                    <th>
+                        @Html.DisplayNameFor(model => model.ImporteDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.IVAImporteDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.AdicionalDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.ClasificacionDylsa)
+                    </th>
+                }
+                else
+                {
+                    <th>
+                        @Html.DisplayNameFor(model => model.ImporteGentera)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.IVAImporteGentera)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.AdicionalGentera)
+                    </th>
+
+                    <th>
+                        @Html.DisplayNameFor(model => model.ClasificacionGentera)
+                    </th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Fecha)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.NombreInmueble)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.NoFacturaComprobante)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Tramite)
+                    </td>
+                    @if (!ViewBag.Colliers)
+                    {
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ImporteDylsa)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.IVAImporteDylsa)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.AdicionalDylsa)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ClasificacionDylsa)
+                        </td>
+                    }
+                    else
+                    {
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ImporteGentera)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.IVAImporteGentera)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.AdicionalGentera)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ClasificacionGentera)
+                        </td>
+                    }
+                    @if (item.PagadaDylsa > 0 || item.PagadaGentera > 0)
+                    {
+                        <td>
+                            @Html.ActionLink("Detalle", "Details", new { id = item.IdFactDetalle })
+                        </td>
+                    }
+                    else
+                    {
+                        <td>
+                            @Html.ActionLink("Editar", "Edit", new { id = item.IdFactDetalle }) |
+                            @Html.ActionLink("Detalle", "Details", new { id = item.IdFactDetalle }) |
+                            @Html.ActionLink("Eliminar", "Delete", new { id = item.IdFactDetalle })
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

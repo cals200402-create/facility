@@ -1,0 +1,1202 @@
+﻿@model WebGestoriaCore.Models.VisitaInmuebleCompletoMV
+
+@{
+    ViewData["Title"] = "Detalles del Inmueble - Facility Management";
+    string folioInmueble = ViewBag.FolioInmueble as string ?? Model?.folio_inmueble ?? "";
+    var urlsFotos = ViewBag.UrlsFotos as Dictionary<string, string> ?? new Dictionary<string, string>();
+    string ticketSeleccionado = ViewBag.TicketSeleccionado as string ?? Model?.numero_ticket ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.2/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <style>
+            .formulario-azul {
+                background-color: #e3f2fd;
+                padding: 20px;
+                border-radius: 10px;
+            }
+
+            h3, h4, h5 {
+                color: #0d6efd;
+            }
+
+            .form-control[readonly] {
+                background-color: #f0f8ff;
+                color: #000;
+                cursor: default;
+            }
+
+            .form-control:focus {
+                border-color: #0d6efd;
+                box-shadow: 0 0 5px #0d6efd;
+            }
+
+            .btn-primary {
+                background-color: #0d6efd;
+                border-color: #0d6efd;
+            }
+
+                .btn-primary:hover {
+                    background-color: #0b5ed7;
+                    border-color: #0b5ed7;
+                }
+
+            .btn-success {
+                background-color: #198754;
+                border-color: #198754;
+            }
+
+            .table thead th {
+                background-color: #cfe2ff;
+                color: #000;
+            }
+
+            .table tbody td input {
+                width: 100%;
+            }
+
+            .galeria-box {
+                height: 120px;
+                background-color: #f8f9fa;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                cursor: pointer;
+                transition: 0.3s;
+                border: 1px solid #dee2e6;
+                border-radius: 4px;
+            }
+
+                .galeria-box:hover {
+                    border-color: #0d6efd;
+                    box-shadow: 0 0 5px #0d6efd;
+                }
+
+            .preview-img {
+                max-height: 100%;
+                max-width: 100%;
+                object-fit: contain;
+            }
+
+            .fileInput {
+                display: none;
+            }
+
+            .bi-image {
+                opacity: 0.3;
+            }
+
+            .badge-estatus {
+                font-size: 14px;
+                padding: 6px 12px;
+            }
+
+            .modal-img {
+                max-height: 80vh;
+                max-width: 100%;
+            }
+
+            .servicio-nombre {
+                font-weight: bold;
+                color: #0d6efd;
+            }
+
+            .tipo-servicio-nombre {
+                font-size: 0.9rem;
+                color: #6c757d;
+            }
+
+            .toggle-switch {
+                position: relative;
+                display: inline-block;
+                width: 60px;
+                height: 30px;
+                margin: 0 5px;
+            }
+
+                .toggle-switch input {
+                    opacity: 0;
+                    width: 0;
+                    height: 0;
+                }
+
+            .toggle-slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #ccc;
+                transition: .3s;
+                border-radius: 30px;
+            }
+
+                .toggle-slider:before {
+                    position: absolute;
+                    content: "";
+                    height: 24px;
+                    width: 24px;
+                    left: 3px;
+                    bottom: 3px;
+                    background-color: white;
+                    transition: .3s;
+                    border-radius: 50%;
+                }
+
+            input:checked + .toggle-slider {
+                background-color: #0d6efd;
+            }
+
+                input:checked + .toggle-slider:before {
+                    transform: translateX(30px);
+                }
+
+            .toggle-label {
+                margin-left: 5px;
+                font-weight: bold;
+                vertical-align: middle;
+            }
+
+            .form-switch {
+                padding-left: 2.5em;
+                margin-bottom: 0;
+                display: flex;
+                align-items: center;
+            }
+
+                .form-switch .form-check-input {
+                    width: 3em;
+                    height: 1.5em;
+                    margin-left: -2.5em;
+                    margin-right: 0.5em;
+                    cursor: pointer;
+                    background-color: #ccc;
+                    border-color: #ccc;
+                }
+
+                    .form-switch .form-check-input:checked {
+                        background-color: #0d6efd;
+                        border-color: #0d6efd;
+                    }
+
+                .form-switch .form-check-label {
+                    font-weight: 500;
+                    color: #495057;
+                    margin-top: 2px;
+                }
+
+            .estatus-container {
+                background-color: #fff3cd;
+                border: 1px solid #ffc107;
+                border-radius: 8px;
+                padding: 8px 12px;
+                color: #856404;
+                font-weight: 500;
+            }
+
+            .estatus-select {
+                background-color: #fff3cd;
+                border: 1px solid #ffc107;
+                border-radius: 8px;
+                color: #856404;
+                font-weight: 500;
+                padding: 8px 12px;
+            }
+
+            .penalizacion-activa {
+                background-color: #fff3cd !important;
+                border-color: #ffc107 !important;
+            }
+
+            .editable .toggle-switch input {
+                cursor: pointer;
+            }
+
+            .editable .toggle-slider {
+                cursor: pointer;
+            }
+
+            .campo-penalizacion {
+                width: 100px;
+                margin-top: 5px;
+            }
+
+            .foto-item {
+                margin-bottom: 15px;
+            }
+
+            .foto-label {
+                font-weight: 600;
+                font-size: 0.9rem;
+                margin-bottom: 3px;
+                display: block;
+            }
+
+            .sin-imagen-texto {
+                font-size: 10px;
+                color: #999;
+                margin-top: 4px;
+            }
+
+            .input-editable-manual {
+                background-color: #fff !important;
+                border: 2px solid #0d6efd !important;
+            }
+    </style>
+</head>
+<body>
+    <div class="modal fade" id="imagenModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imagenModalLabel">Vista de Imagen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="imagenCompleta" src="" class="img-fluid modal-img" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <a href="#" id="btnDescargar" class="btn btn-primary" target="_blank">Descargar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Detalles del Inmueble - Folio: @folioInmueble</h4>
+                <div>
+                    <button type="button" class="btn btn-light btn-sm me-2" onclick="activarEdicion()">
+                        <i class="bi bi-pencil-square"></i> Editar
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-light btn-sm">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-controller="VisitasInmueble" asp-action="Save" method="post" enctype="multipart/form-data" id="formDetalles">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="id_inmueble" />
+                    <input type="hidden" asp-for="folio_inmueble" />
+                    <input type="hidden" asp-for="folio_generico" />
+                    <input type="hidden" asp-for="id_inmueblevisita" />
+                    <input type="hidden" asp-for="vistado" />
+                    <input type="hidden" asp-for="id_estatus_servicio" id="id_estatus_servicio_hidden" />
+
+                    <input type="hidden" name="fecha_visita" id="fecha_visita_hidden" value="@(Model?.fecha_visita?.ToString("yyyy-MM-dd HH:mm:ss"))" />
+                    <input type="hidden" name="estatus_visita" id="estatus_visita_hidden" value="@(Model?.estatus_visita ?? 1)" />
+                    <input type="hidden" name="id_servicio" id="id_servicio_hidden" value="@(Model?.id_servicio ?? 0)" />
+
+                    <div class="text-end mb-3">
+                        <button type="submit" class="btn btn-success d-none" id="btnGuardar">
+                            <i class="bi bi-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+
+                    <div class="formulario-azul">
+                        <h3 class="mb-3 text-primary">Datos Generales del Inmueble</h3>
+                        <hr />
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="fw-bold">Folio Inmueble</label>
+                                <input asp-for="folio_inmueble" class="form-control editable" readonly />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="fw-bold">Folio Genérico</label>
+                                <input asp-for="folio_generico" class="form-control editable" readonly />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="fw-bold">Estatus Posesión</label>
+                                <input asp-for="estatusposesion" class="form-control editable" readonly />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <h5 class="text-primary">Dirección</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3"><label>Estado</label><input asp-for="estado" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Municipio</label><input asp-for="municipio" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Colonia</label><input asp-for="colonia" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Calle</label><input asp-for="calle" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>No. Exterior</label><input asp-for="no_exterior" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>No. Interior</label><input asp-for="no_interior" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Manzana</label><input asp-for="manzana" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Lote</label><input asp-for="lote" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Entre Calle 1</label><input asp-for="referencia_calle" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Entre Calle 2</label><input asp-for="referencia_calle_2" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>CP</label><input asp-for="cp" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Latitud</label><input asp-for="latitud" class="form-control editable" readonly /></div>
+                            <div class="col-md-4 mb-3"><label>Longitud</label><input asp-for="longitud" class="form-control editable" readonly /></div>
+                            <div class="col-md-12 mb-3"><label>Link Maps</label><input asp-for="link_maps" class="form-control editable" readonly /></div>
+                            <div class="col-md-12 mb-3">
+                                <label>Comentario del Inmueble</label>
+                                <textarea asp-for="comentario" class="form-control editable" rows="2" readonly>@Model?.comentario</textarea>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary">Información del Ticket</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Fecha de la Visita</label>
+                                <input type="date" class="form-control editable" readonly
+                                       value="@(Model?.fecha_visita?.ToString("yyyy-MM-dd"))"
+                                       id="fecha_visita_visible"
+                                       onchange="actualizarFechaHidden()" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Hora</label>
+                                <input type="time" class="form-control editable" readonly
+                                       value="@(Model?.fecha_visita?.ToString("HH:mm"))"
+                                       id="hora_visita"
+                                       onchange="actualizarFechaHidden()" />
+                                <small class="text-muted">@(Model?.fecha_visita?.ToString("tt") == "AM" ? "a.m." : "p.m.")</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Número de Ticket</label>
+                                <input asp-for="numero_ticket" class="form-control editable" readonly value="@Model?.numero_ticket" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="fw-bold">Servicio</label>
+                                <select class="form-control editable" id="ddlServicio" name="id_servicio" disabled onchange="document.getElementById('id_servicio_hidden').value = this.value">
+                                    <option value="">-- Cargando servicios... --</option>
+                                </select>
+                                <small class="text-muted d-block">@ViewBag.NombreServicio</small>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Estatus del Servicio</label>
+                                <select asp-for="id_estatus_servicio" class="form-control editable" id="ddlEstatusServicio" disabled onchange="document.getElementById('id_estatus_servicio_hidden').value = this.value">
+                                    @{
+                                        int estatusServicio = Model?.id_estatus_servicio ?? 0;
+                                    }
+                                    <option value="0" selected="@(estatusServicio == 0)">Seleccione</option>
+                                    <option value="1" selected="@(estatusServicio == 1)">Atendido</option>
+                                    <option value="2" selected="@(estatusServicio == 2)">Cancelado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Estatus de Visita</label>
+                                <select class="form-control editable" id="ddlEstatusVisitaVisible" disabled onchange="document.getElementById('estatus_visita_hidden').value = this.value">
+                                    @{
+                                        int estatusVisita = Model?.estatus_visita ?? 1;
+                                    }
+                                    <option value="1" selected="@(estatusVisita == 1)">En proceso</option>
+                                    <option value="2" selected="@(estatusVisita == 2)">Sin acceso</option>
+                                    <option value="3" selected="@(estatusVisita == 3)">Finalizado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <hr />
+
+                        <h5 class="text-primary">Trabajos y costos por ticket</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tablaTrabajos">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>TIPO SERVICIO</th>
+                                        <th>MAYORISTA <br /><small>(Deslizar)</small></th>
+                                        <th>UD</th>
+                                        <th>CANT.</th>
+                                        <th>P.U.</th>
+                                        <th>P.U. LOMELIN</th>
+                                        <th>PENALIZACIÓN <br /><small>(Deslizar)</small></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trabajosBody">
+                                    @{
+                                        var servicios = ViewBag.Servicios as List<Dictionary<string, object>>;
+                                        if (servicios != null && servicios.Count > 0)
+                                        {
+                                            int index = 0;
+                                            foreach (var servicio in servicios)
+                                            {
+                                                <tr class="fila-servicio" data-id="@servicio["id_tipo_servicio"]">
+                                                    <td>
+                                                        <select name="id_tipo_servicio" class="form-control form-control-sm select-tipo-servicio editable" disabled>
+                                                            <option value="">Seleccione</option>
+                                                        </select>
+                                                        <input type="hidden" name="id_tipo_servicio_hidden" value="@servicio["id_tipo_servicio"]" />
+                                                        <small class="d-block text-muted nombre-tipo">@servicio["nombre_tipo_servicio"]</small>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="d-flex flex-column align-items-center">
+                                                            <label class="toggle-switch">
+                                                                <input type="checkbox" name="precio_mayorista" class="check-mayorista editable" value="true"
+                                                                @(Convert.ToBoolean(servicio["precio_mayorista"]) ? "checked" : "") disabled />
+                                                                <span class="toggle-slider"></span>
+                                                            </label>
+                                                            <input type="hidden" name="precio_mayorista_hidden" value="@(Convert.ToBoolean(servicio["precio_mayorista"]) ? "true" : "false")" />
+                                                            <span class="toggle-label" id="lblMayorista_@index">@(Convert.ToBoolean(servicio["precio_mayorista"]) ? "Mayorista" : "Minorista")</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" name="unidad_medida" class="form-control form-control-sm editable"
+                                                               value="@servicio["unidad_medida"]" readonly />
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" name="cantidad" class="form-control form-control-sm cantidad editable"
+                                                               value="@servicio["cantidad"]" step="0.01" min="0.01" readonly />
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" name="precio_unitario" class="form-control form-control-sm precio-unitario editable"
+                                                               step="0.01" value="@servicio["precio_unitario"]" readonly />
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" name="precio_unitariol" class="form-control form-control-sm precio-unitariol editable"
+                                                               step="0.01" value="@servicio["precio_unitariol"]" readonly />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="d-flex flex-column align-items-center">
+                                                            <label class="toggle-switch">
+                                                                <input type="checkbox" name="penalizacion_toggle" class="check-penalizacion editable" value="true"
+                                                                @(Convert.ToDecimal(servicio["penalizacion"]) > 0 ? "checked" : "") disabled />
+                                                                <span class="toggle-slider"></span>
+                                                            </label>
+                                                            <input type="hidden" name="penalizacion_toggle_hidden" value="@(Convert.ToDecimal(servicio["penalizacion"]) > 0 ? "true" : "false")" />
+                                                            <span class="toggle-label" id="lblPenalizacion_@index">@(Convert.ToDecimal(servicio["penalizacion"]) > 0 ? "Activa" : "Inactiva")</span>
+                                                            <input type="number" name="penalizacion" class="form-control form-control-sm penalizacion editable mt-2"
+                                                                   step="0.01" value="@servicio["penalizacion"]" readonly style="width: 100px;" />
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="eliminarFila(this)" style="display:none;">×</button>
+                                                    </td>
+                                                </tr>
+                                                index++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr class="fila-servicio">
+                                                <td colspan="8" class="text-center text-muted py-4">
+                                                    No hay servicios registrados para esta visita.
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold">TOTALES:</td>
+                                        <td><input type="text" id="totalPU" class="form-control form-control-sm" value="@(ViewBag.TotalPU?.ToString("N2") ?? "0.00")" readonly /></td>
+                                        <td><input type="text" id="totalPUL" class="form-control form-control-sm" value="@(ViewBag.TotalPUL?.ToString("N2") ?? "0.00")" readonly /></td>
+                                        <td colspan="2">
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="agregarFila()" id="btnAgregarFooter" style="display:none;">
+                                                <i class="bi bi-plus-circle"></i> Agregar Servicio
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <h5 class="text-primary">Anuncios</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Anuncio</label>
+                                <select asp-for="anuncio" class="form-control editable" disabled>
+                                    @{
+                                        string anuncio = Model?.anuncio ?? "";
+                                    }
+                                    <option value="" selected="@(string.IsNullOrEmpty(anuncio))">Seleccione</option>
+                                    <option value="SI" selected="@(anuncio == "SI")">Sí</option>
+                                    <option value="NO" selected="@(anuncio == "NO")">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Comentario</label>
+                                <input asp-for="comentario" class="form-control editable" readonly value="@Model?.comentario" />
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mt-3">Servicios del inmueble</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Planta de emergencia</label>
+                                <select asp-for="planta_emergencia" class="form-control editable" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="No" selected="@(Model?.planta_emergencia == "No")">No</option>
+                                    <option value="Sin acceso" selected="@(Model?.planta_emergencia == "Sin acceso")">Sin acceso</option>
+                                    <option value="Malo" selected="@(Model?.planta_emergencia == "Malo")">Malo</option>
+                                    <option value="Regular" selected="@(Model?.planta_emergencia == "Regular")">Regular</option>
+                                    <option value="Bueno" selected="@(Model?.planta_emergencia == "Bueno")">Bueno</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Medidor eléctrica</label>
+                                <select asp-for="medidor" class="form-control editable" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="No" selected="@(Model?.medidor == "No")">No</option>
+                                    <option value="Sin acceso" selected="@(Model?.medidor == "Sin acceso")">Sin acceso</option>
+                                    <option value="Malo" selected="@(Model?.medidor == "Malo")">Malo</option>
+                                    <option value="Regular" selected="@(Model?.medidor == "Regular")">Regular</option>
+                                    <option value="Bueno" selected="@(Model?.medidor == "Bueno")">Bueno</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Toma de agua</label>
+                                <select asp-for="agua_toma" class="form-control editable" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="No" selected="@(Model?.agua_toma == "No")">No</option>
+                                    <option value="Sin acceso" selected="@(Model?.agua_toma == "Sin acceso")">Sin acceso</option>
+                                    <option value="Malo" selected="@(Model?.agua_toma == "Malo")">Malo</option>
+                                    <option value="Regular" selected="@(Model?.agua_toma == "Regular")">Regular</option>
+                                    <option value="Bueno" selected="@(Model?.agua_toma == "Bueno")">Bueno</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="form-check mt-4">
+                                    @if (Model?.aire_acondicionado == true)
+                                    {
+                                        <input asp-for="aire_acondicionado" class="form-check-input editable" type="checkbox" disabled checked="checked" />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="aire_acondicionado" class="form-check-input editable" type="checkbox" disabled />
+                                    }
+                                    <label class="form-check-label" for="aire_acondicionado">Aire acondicionado</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mt-3">Estacionamiento</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Cajones</label>
+                                <input asp-for="cajones_estacionamiento" type="number" class="form-control editable" readonly value="@(Model?.cajones_estacionamiento ?? 0)" />
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mt-3">Información Lomelín</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Conservación</label>
+                                <select asp-for="id_b_cg_conservacion" class="form-control editable" disabled>
+                                    <option value="1" selected="@(Model?.id_b_cg_conservacion == 1)">Bueno</option>
+                                    <option value="2" selected="@(Model?.id_b_cg_conservacion == 2)">Malo</option>
+                                    <option value="3" selected="@(Model?.id_b_cg_conservacion == 3)">Regular</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Tipificación</label>
+                                <select asp-for="tipificacion" class="form-control editable" disabled>
+                                    <option value="" selected="@(string.IsNullOrEmpty(Model?.tipificacion))">Seleccione</option>
+                                    <option value="En fraccionamiento" selected="@(Model?.tipificacion == "En fraccionamiento")">En fraccionamiento</option>
+                                    <option value="En plaza comercial" selected="@(Model?.tipificacion == "En plaza comercial")">En plaza comercial</option>
+                                    <option value="En calle" selected="@(Model?.tipificacion == "En calle")">En calle</option>
+                                    <option value="En edificio" selected="@(Model?.tipificacion == "En edificio")">En edificio</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Desocupado</label>
+                                <select asp-for="desocupado" class="form-control editable" disabled>
+                                    <option value="" selected="@(string.IsNullOrEmpty(Model?.desocupado))">Seleccione</option>
+                                    <option value="No" selected="@(Model?.desocupado == "No")">No</option>
+                                    <option value="Si" selected="@(Model?.desocupado == "Si")">Si</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>Invadido</label>
+                                <select asp-for="invadido" class="form-control editable" disabled>
+                                    <option value="" selected="@(string.IsNullOrEmpty(Model?.invadido))">Seleccione</option>
+                                    <option value="No" selected="@(Model?.invadido == "No")">No</option>
+                                    <option value="Si" selected="@(Model?.invadido == "Si")">Si</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mt-3">Galería de Fotos</h5>
+                        <div class="row" id="galeriaFotos">
+                            @{
+                                var fotos = new Dictionary<string, string>
+                                {
+                                    { "Fachada Inmueble", "fachada_inmueble" },
+                                    { "Fachada Salida", "fachada_inmueble_salida" },
+                                    { "Fachada Fraccionamiento", "fachada_fraccionamiento" },
+                                    { "Alrededor 1", "alrededor_1" },
+                                    { "Alrededor 2", "alrededor_2" },
+                                    { "Alrededor 3", "alrededor_3" },
+                                    { "Sala Comedor", "sala_comedor" },
+                                    { "Cocina", "cocina" },
+                                    { "Baño 1", "bano_1" },
+                                    { "Baño 2", "bano_2" },
+                                    { "Baño 3", "bano_3" },
+                                    { "Medio Baño 1", "medio_bano_1" },
+                                    { "Medio Baño 2", "medio_bano_2" },
+                                    { "Recámara 1", "recamara_1" },
+                                    { "Recámara 2", "recamara_2" },
+                                    { "Recámara 3", "recamara_3" },
+                                    { "Recámara 4", "recamara_4" },
+                                    { "Escaleras", "escaleras" },
+                                    { "Patio Delantero", "patio_delantero" },
+                                    { "Patio Trasero", "patio_trasero" },
+                                    { "Estacionamiento", "estacionamiento" },
+                                    { "Área de Lavado", "area_lavado" },
+                                    { "Terraza", "terraza" },
+                                    { "Boiler", "boiler" },
+                                    { "Amenidades", "amenidades" }
+                                };
+                            }
+
+                            @foreach (var foto in fotos)
+                            {
+                                var nombreCampo = foto.Value;
+                                var propiedad = Model?.GetType().GetProperty(nombreCampo);
+                                var valorCampo = propiedad != null ? (propiedad.GetValue(Model)?.ToString() ?? "") : "";
+
+                                string urlS3 = null;
+                                if (urlsFotos != null)
+                                {
+                                    urlsFotos.TryGetValue(nombreCampo, out urlS3);
+                                }
+
+                                var tieneImagen = !string.IsNullOrEmpty(urlS3);
+
+                                <div class="col-md-3 mb-4 text-center">
+                                    <label class="fw-bold">@foto.Key</label>
+                                    <div class="border rounded p-2 galeria-box"
+                                         onclick="@(tieneImagen ? $"verImagen('{urlS3}')" : "")"
+                                         style="cursor: @(tieneImagen ? "pointer" : "default"); height: 120px;">
+                                        @if (tieneImagen)
+                                        {
+                                            <img src="@urlS3" class="img-fluid rounded preview-img" style="max-height: 100px;"
+                                                 onerror="this.onerror=null; this.parentNode.innerHTML='<i class=\'bi bi-image text-secondary\' style=\'font-size:30px;\'></i><span class=\'sin-imagen-texto\'>Sin imagen</span>';" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-image text-secondary" style="font-size:30px; opacity: 0.5;"></i>
+                                            <span class="sin-imagen-texto">Sin imagen</span>
+                                        }
+                                    </div>
+
+                                    <input type="hidden" name="@nombreCampo" value="@valorCampo" />
+
+                                    <input type="file" id="foto_@nombreCampo"
+                                           name="foto_@nombreCampo"
+                                           class="fileInput"
+                                           accept="image/*"
+                                           onchange="previewImage(this, '@nombreCampo')" />
+                                </div>
+                            }
+                        </div>
+
+                        <h5 class="text-primary mt-3">Datos generales</h5>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-check">
+                                    @if (Model?.especial == true)
+                                    {
+                                        <input asp-for="especial" class="form-check-input editable" type="checkbox" disabled checked="checked" />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="especial" class="form-check-input editable" type="checkbox" disabled />
+                                    }
+                                    <label class="form-check-label" for="especial">Especial Observaciones</label>
+                                </div>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label>Observaciones</label>
+                                <textarea asp-for="observaciones" class="form-control editable" rows="3" readonly>@Model?.observaciones</textarea>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label>Conclusiones</label>
+                                <textarea asp-for="conclusiones" class="form-control editable" rows="3" readonly>@Model?.conclusiones</textarea>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4" />
+                        <div class="row align-items-center mt-3">
+                            <div class="col-md-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input editable" type="checkbox" id="input_revisado"
+                                    @(true ? "checked" : "") disabled>
+                                    <label class="form-check-label" for="input_revisado">Revisado</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input editable" type="checkbox" id="input_vistado"
+                                    @(Model?.vistado == true ? "checked" : "") disabled>
+                                    <label class="form-check-label" for="input_vistado">Visitado</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="estatus-container">
+                                    <select class="form-control estatus-select editable" id="ddlEstatusVisitaFooter" disabled onchange="document.getElementById('estatus_visita_hidden').value = this.value">
+                                        <option value="1" selected="@(Model?.estatus_visita == 1)">En proceso</option>
+                                        <option value="3" selected="@(Model?.estatus_visita == 3)">Finalizado</option>
+                                        <option value="2" selected="@(Model?.estatus_visita == 2)">Sin acceso</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.2/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+            let contadorFilas = @(ViewBag.Servicios != null ? ((List<Dictionary<string, object>>)ViewBag.Servicios).Count : 0);
+            let serviciosOriginales = [];
+            let ticketSeleccionado = '@ticketSeleccionado';
+            let folioInmueble = '@folioInmueble';
+
+            function actualizarFechaHidden() {
+                var fechaVisible = document.getElementById('fecha_visita_visible').value;
+                var horaVisible = document.getElementById('hora_visita').value;
+                if (fechaVisible) {
+                    var fechaHora = fechaVisible + ' ' + (horaVisible || '00:00') + ':00';
+                    document.getElementById('fecha_visita_hidden').value = fechaHora;
+                }
+            }
+
+            $(document).ready(function() {
+                cargarServicios();
+                cargarTiposServicio();
+
+                var estatusServicio = $('#ddlEstatusServicio').val();
+                $('#id_estatus_servicio_hidden').val(estatusServicio);
+
+                $('#ddlEstatusVisitaFooter').on('change', function() {
+                    $('#ddlEstatusVisitaVisible').val($(this).val());
+                    $('#estatus_visita_hidden').val($(this).val());
+                });
+                $('#ddlEstatusVisitaVisible').on('change', function() {
+                    $('#ddlEstatusVisitaFooter').val($(this).val());
+                    $('#estatus_visita_hidden').val($(this).val());
+                });
+
+                $('#ddlServicio').on('change', function() {
+                    $('#id_servicio_hidden').val($(this).val());
+                });
+
+                @if (ViewBag.Servicios != null && ((List<Dictionary<string, object>>)ViewBag.Servicios).Count > 0)
+                    {
+                        <text>
+                                var servicios = @Html.Raw(Json.Serialize(ViewBag.Servicios));
+                                servicios.forEach(function(servicio) {
+                                    serviciosOriginales.push({
+                                        id: servicio.id_tipo_servicio,
+                                        nombre: servicio.nombre_tipo_servicio,
+                                        cantidad: servicio.cantidad,
+                                        precio: servicio.precio_unitario
+                                    });
+                                                    });
+                                actualizarEstiloPenalizacion();
+                        </text>
+                }
+
+                    $('#formDetalles').on('submit', function(e) {
+                        actualizarFechaHidden();
+
+                        var servicioSeleccionado = $('#ddlServicio').val();
+                        if (servicioSeleccionado) {
+                            $('#id_servicio_hidden').val(servicioSeleccionado);
+                        }
+
+                        // ⭐ RECOLECTAR TODOS LOS SERVICIOS DE LA TABLA
+                        var serviciosExtraidos = [];
+                        var contadorServicios = 0;
+
+                        $('.fila-servicio').each(function(idx, fila) {
+                            // Verificar que la fila no sea la "vacía" (colspan=8)
+                            if ($(fila).find('td[colspan="8"]').length > 0) return;
+
+                            var selectServicio = $(fila).find('.select-tipo-servicio');
+                            if (selectServicio.length === 0) return;
+
+                            // El ID puede venir del select o del hidden
+                            var idServicio = selectServicio.val();
+                            if (!idServicio || idServicio === '') {
+                                idServicio = $(fila).find('input[name="id_tipo_servicio_hidden"]').val();
+                            }
+
+                            // Si no hay ID válido, saltar esta fila
+                            if (!idServicio || idServicio === '' || idServicio === '0') return;
+
+                            var precioMayorista = $(fila).find('.check-mayorista').is(':checked');
+                            var unidadMedida = $(fila).find('input[name="unidad_medida"]').val() || '';
+                            var cantidad = parseFloat($(fila).find('.cantidad').val()) || 1;
+                            var precioUnitario = parseFloat($(fila).find('.precio-unitario').val()) || 0;
+                            var precioUnitariol = parseFloat($(fila).find('.precio-unitariol').val()) || 0;
+                            var penalizacion = parseFloat($(fila).find('.penalizacion').val()) || 0;
+
+                            serviciosExtraidos.push({
+                                id_tipo_servicio: idServicio,
+                                precio_mayorista: precioMayorista,
+                                unidad_medida: unidadMedida,
+                                cantidad: cantidad,
+                                precio_unitario: precioUnitario,
+                                precio_unitariol: precioUnitariol,
+                                penalizacion: penalizacion
+                            });
+
+                            contadorServicios++;
+                        });
+
+                        console.log('[SUBMIT] Servicios a enviar:', contadorServicios, serviciosExtraidos);
+
+                        // ⭐ Eliminar cualquier hidden previo por si acaso
+                        $('#formDetalles input[name="serviciosJSON"]').remove();
+
+                        if (serviciosExtraidos.length > 0) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 'serviciosJSON',
+                                value: JSON.stringify(serviciosExtraidos)
+                            }).appendTo('#formDetalles');
+                        }
+
+                        var btn = $('#btnGuardar');
+                        if (btn.prop('disabled')) {
+                            e.preventDefault();
+                            return false;
+                        }
+
+                        btn.prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> Guardando...');
+                    });
+            });
+
+            function cargarServicios() {
+                $.ajax({
+                    url: '/VisitasInmueble/GetServicios',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        var select = $('#ddlServicio');
+                        var selectedValue = '@Model?.id_servicio';
+                        select.empty();
+                        select.append('<option value="">-- Selecciona un servicio --</option>');
+                        $.each(data, function(i, item) {
+                            var option = $('<option>', { value: item.id, text: item.nombre });
+                            if (selectedValue && item.id == selectedValue) {
+                                option.prop('selected', true);
+                                $('#id_servicio_hidden').val(item.id);
+                            }
+                            select.append(option);
+                        });
+                    },
+                    error: function() {
+                        $('#ddlServicio').html('<option value="">Error al cargar servicios</option>');
+                    }
+                });
+            }
+
+            function cargarTiposServicio() {
+                $.ajax({
+                    url: '/VisitasInmueble/GetTiposServicio',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        $('.select-tipo-servicio').each(function() {
+                            var select = $(this);
+                            var fila = $(this).closest('tr');
+                            var hiddenId = fila.find('input[name="id_tipo_servicio_hidden"]').val();
+                            var currentValue = select.val();
+
+                            select.empty();
+                            select.append('<option value="">Seleccione</option>');
+                            $.each(data, function(i, item) {
+                                var option = $('<option>', {
+                                    value: item.id,
+                                    text: item.servicio,
+                                    'data-pu-min': item.pu_prov_min || 0,
+                                    'data-pu-may': item.pu_prov_may || 0,
+                                    'data-pu-lomelin-min': item.pu_lomelin_min || 0,
+                                    'data-pu-lomelin-may': item.pu_lomelin_may || 0,
+                                    'data-penal-min': item.penal_min || 0,
+                                    'data-penal-may': item.penal_may || 0,
+                                    'data-um-min': item.unidad_medida_min || '',
+                                    'data-um-may': item.unidad_medida_may || ''
+                                });
+                                var idAComparar = hiddenId || currentValue;
+                                if (idAComparar && item.id == idAComparar) {
+                                    option.prop('selected', true);
+                                }
+                                select.append(option);
+                            });
+                        });
+                    },
+                    error: function() {
+                        console.error("Error cargando tipos");
+                    }
+                });
+            }
+
+            function activarEdicion() {
+                document.querySelectorAll(".editable").forEach(e => {
+                    e.removeAttribute("readonly");
+                    e.removeAttribute("disabled");
+                });
+
+                document.getElementById('ddlServicio').removeAttribute('disabled');
+                document.getElementById('ddlEstatusServicio').removeAttribute('disabled');
+                document.getElementById('ddlEstatusVisitaVisible').removeAttribute('disabled');
+                document.getElementById('ddlEstatusVisitaFooter').removeAttribute('disabled');
+                document.getElementById('fecha_visita_visible').removeAttribute('readonly');
+                document.getElementById('hora_visita').removeAttribute('readonly');
+
+                document.getElementById("btnGuardar").classList.remove("d-none");
+                document.querySelectorAll(".btn-danger").forEach(b => { b.style.display = "inline-block"; });
+                document.getElementById("btnAgregarFooter").style.display = "inline-block";
+                document.querySelectorAll(".fileInput").forEach(f => {
+                    f.classList.remove("fileInput");
+                    f.classList.add("form-control", "mt-2");
+                    f.style.display = "block";
+                });
+
+                activarEventosToggles();
+            }
+
+            function activarEventosToggles() {
+                $(document).off('change', '.select-tipo-servicio').on('change', '.select-tipo-servicio', function() {
+                    var fila = $(this).closest('tr');
+                    fila.find('input[name="id_tipo_servicio_hidden"]').val($(this).val());
+                    actualizarPrecios(fila);
+                });
+
+                $(document).off('change', '.check-mayorista').on('change', '.check-mayorista', function() {
+                    var fila = $(this).closest('tr');
+                    fila.find('input[name="precio_mayorista_hidden"]').val($(this).is(':checked') ? 'true' : 'false');
+                    actualizarPrecios(fila);
+                });
+
+                $(document).off('change', '.check-penalizacion').on('change', '.check-penalizacion', function() {
+                    var fila = $(this).closest('tr');
+                    fila.find('input[name="penalizacion_toggle_hidden"]').val($(this).is(':checked') ? 'true' : 'false');
+                    actualizarPrecios(fila);
+                });
+
+                $(document).off('input', '.cantidad').on('input', '.cantidad', function() {
+                    calcularPrecioUnitariol($(this).closest('tr'));
+                });
+
+                $(document).off('input', '.precio-unitario').on('input', '.precio-unitario', function() {
+                    calcularPrecioUnitariol($(this).closest('tr'));
+                });
+            }
+
+            function actualizarPrecios(fila) {
+                var select = fila.find('.select-tipo-servicio');
+                var selected = select.find(':selected');
+                if (!select.val()) return;
+
+                var esMayorista = fila.find('.check-mayorista').is(':checked');
+                var penalActiva = fila.find('.check-penalizacion').is(':checked');
+
+                var lblMayorista = fila.find('.toggle-label:first');
+                if (lblMayorista.length) lblMayorista.text(esMayorista ? 'Mayorista' : 'Minorista');
+
+                var pu = esMayorista ? selected.data('pu-may') : selected.data('pu-min');
+                var puLomelin = esMayorista ? selected.data('pu-lomelin-may') : selected.data('pu-lomelin-min');
+                var penalBase = esMayorista ? selected.data('penal-may') : selected.data('penal-min');
+                var um = esMayorista ? selected.data('um-may') : selected.data('um-min');
+
+                var sinPrecio = (!pu || pu == 0) && (!puLomelin || puLomelin == 0);
+
+                var puInput = fila.find('.precio-unitario');
+                var puLomelinInput = fila.find('.precio-unitariol');
+
+                if (sinPrecio) {
+                    puInput.val('').prop('readonly', false).addClass('input-editable-manual').attr('placeholder', 'Capturar costo');
+                    puLomelinInput.val('').prop('readonly', false).addClass('input-editable-manual').attr('placeholder', 'Capturar costo');
+                } else {
+                    puInput.val(pu).prop('readonly', true).removeClass('input-editable-manual').removeAttr('placeholder');
+                    puLomelinInput.val(puLomelin).prop('readonly', true).removeClass('input-editable-manual').removeAttr('placeholder');
+                }
+
+                fila.find('input[name="unidad_medida"]').val(um);
+                fila.find('.nombre-tipo').text(selected.text());
+
+                var penalInput = fila.find('.penalizacion');
+                var lblPenalizacion = fila.find('.toggle-label:eq(1)');
+
+                if (penalActiva) {
+                    penalInput.val(penalBase);
+                    if (lblPenalizacion.length) lblPenalizacion.text('Activa');
+                    penalInput.addClass('penalizacion-activa');
+                } else {
+                    penalInput.val(0);
+                    if (lblPenalizacion.length) lblPenalizacion.text('Inactiva');
+                    penalInput.removeClass('penalizacion-activa');
+                }
+                calcularPrecioUnitariol(fila);
+            }
+
+            function calcularPrecioUnitariol(fila) {
+                var cantidad = parseFloat(fila.find('.cantidad').val()) || 1;
+                var pu = parseFloat(fila.find('.precio-unitario').val()) || 0;
+                var total = (pu * cantidad).toFixed(2);
+                fila.find('.precio-unitariol').val(total);
+                calcularTotales();
+            }
+
+            function agregarFila() {
+                var tbody = document.getElementById('trabajosBody');
+                var filaVacia = tbody.querySelector('td[colspan="8"]');
+                if (filaVacia) filaVacia.closest('tr').remove();
+
+                var nuevaFila = document.createElement('tr');
+                nuevaFila.className = 'fila-servicio';
+                nuevaFila.innerHTML = `
+                                                <td>
+                                                    <select name="id_tipo_servicio" class="form-control form-control-sm select-tipo-servicio editable">
+                                                        <option value="">Seleccione</option>
+                                                    </select>
+                                                    <input type="hidden" name="id_tipo_servicio_hidden" value="" />
+                                                    <small class="d-block text-muted nombre-tipo"></small>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="d-flex flex-column align-items-center">
+                                                        <label class="toggle-switch">
+                                                            <input type="checkbox" name="precio_mayorista" class="check-mayorista editable" value="true">
+                                                            <span class="toggle-slider"></span>
+                                                        </label>
+                                                        <input type="hidden" name="precio_mayorista_hidden" value="false" />
+                                                        <span class="toggle-label">Minorista</span>
+                                                    </div>
+                                                </td>
+                                                <td><input type="text" name="unidad_medida" class="form-control form-control-sm editable" readonly /></td>
+                                                <td><input type="number" name="cantidad" class="form-control form-control-sm cantidad editable" value="1" step="0.01" min="0.01" /></td>
+                                                <td><input type="number" name="precio_unitario" class="form-control form-control-sm precio-unitario editable" step="0.01" readonly /></td>
+                                                <td><input type="number" name="precio_unitariol" class="form-control form-control-sm precio-unitariol editable" step="0.01" readonly /></td>
+                                                <td class="text-center">
+                                                    <div class="d-flex flex-column align-items-center">
+                                                        <label class="toggle-switch">
+                                                            <input type="checkbox" name="penalizacion_toggle" class="check-penalizacion editable" value="true">
+                                                            <span class="toggle-slider"></span>
+                                                        </label>
+                                                        <input type="hidden" name="penalizacion_toggle_hidden" value="false" />
+                                                        <span class="toggle-label">Inactiva</span>
+                                                        <input type="number" name="penalizacion" class="form-control form-control-sm penalizacion editable mt-2" step="0.01" readonly style="width: 100px;" />
+                                                    </div>
+                                                </td>
+                                                <td><button type="button" class="btn btn-danger btn-sm" onclick="eliminarFila(this)">×</button></td>
+                                            `;
+
+                tbody.appendChild(nuevaFila);
+                cargarTiposServicio();
+                calcularTotales();
+                contadorFilas++;
+            }
+
+            function eliminarFila(btn) {
+                var tbody = document.getElementById('trabajosBody');
+                var fila = btn.closest('tr');
+                if ($('.fila-servicio').length > 1) {
+                    fila.remove();
+                    calcularTotales();
+                } else {
+                    Swal.fire({
+                        title: 'Eliminar servicio',
+                        text: '¿Estás seguro de eliminar el último servicio?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Sí, eliminar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            fila.remove();
+                            tbody.innerHTML = `<tr class="fila-servicio"><td colspan="8" class="text-center text-muted py-4">No hay servicios registrados para esta visita.</td></tr>`;
+                            $('#totalPU').val('0.00');
+                            $('#totalPUL').val('0.00');
+                        }
+                    });
+                }
+            }
+
+            function calcularTotales() {
+                var totalPU = 0;
+                var totalPUL = 0;
+                $('.fila-servicio').each(function() {
+                    if ($(this).find('.precio-unitario').length && !$(this).find('td[colspan]').length) {
+                        var cantidad = parseFloat($(this).find('.cantidad').val()) || 0;
+                        var pu = parseFloat($(this).find('.precio-unitario').val()) || 0;
+                        var pul = parseFloat($(this).find('.precio-unitariol').val()) || 0;
+                        totalPU += (pu * cantidad);
+                        if (pul > 0) {
+                            totalPUL += pul;
+                        } else {
+                            totalPUL += (pu * cantidad);
+                        }
+                    }
+                });
+                $('#totalPU').val(totalPU.toFixed(2));
+                $('#totalPUL').val(totalPUL.toFixed(2));
+            }
+
+            function actualizarEstiloPenalizacion() {
+                @if (ViewBag.Servicios != null && ((List<Dictionary<string, object>>)ViewBag.Servicios).Count > 0)
+                    {
+                        <text>
+                                $('.penalizacion').each(function() {
+                                                        if (parseFloat($(this).val()) > 0) {
+                                    $(this).addClass('penalizacion-activa');
+                                                        }
+                                                    });
+                        </text>
+                }
+                        }
+
+            function previewImage(input, nombreCampo) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var box = input.closest('.col-md-3').querySelector('.galeria-box');
+                        box.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded preview-img" style="max-height: 100px;" />`;
+                        box.setAttribute('onclick', `verImagen('${e.target.result}')`);
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            function verImagen(src) {
+                if (src && src !== '' && src !== 'null' && src !== 'undefined') {
+                    document.getElementById('imagenCompleta').src = src;
+                    $('#btnDescargar').attr('href', src);
+                    new bootstrap.Modal(document.getElementById('imagenModal')).show();
+                }
+            }
+    </script>
+</body>
+</html>

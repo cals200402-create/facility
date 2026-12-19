@@ -1,0 +1,51 @@
+﻿@model Gestoria.Model.TpCartera
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Seleccionar cartera";
+}
+
+<span class="fw-bold">SELECCIONAR CARTERA</span>
+<hr class="mt-1 mb-1">
+
+<!-- ⭐ AGREGAMOS method="post" EXPLÍCITAMENTE -->
+<form asp-action="Index" method="post">
+    <!-- ⭐ TOKEN DE SEGURIDAD OBLIGATORIO -->
+    @Html.AntiForgeryToken()
+
+    <div class="offset-md-3 col-md-6 row justify-content-center align-items-center" style="background-color:rgba(255, 255, 255,0.5);">
+        <div class="col-md-12 ">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group text-center">
+                <label class="control-label">Cartera seleccionada</label>
+                <!-- name="" para que no interfiera con el POST -->
+                <input readonly id="txtCarteraSeleccionada" name="" value="@Model?.descripcionCartera" class="form-control form-control-sm" />
+            </div>
+
+            <div class="form-group text-center">
+                <label asp-for="idCartera" class="control-label">Cartera</label>
+                <!-- ⭐ El name DEBE ser idCartera -->
+                <select id="selectCartera" name="idCartera" asp-items="ViewBag.Carteras" class="form-control form-control-sm" onchange="CambiaNombre()"></select>
+                <span asp-validation-for="idCartera" class="text-danger"></span>
+            </div>
+            <br />
+            <div class="form-group text-center">
+                <input type="submit" value="Seleccionar cartera" class="btn btn-sm btn-primary" />
+            </div>
+
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function CambiaNombre() {
+            var select = document.getElementById('selectCartera');
+            var textoSeleccionado = select.options[select.selectedIndex].text;
+
+            // Actualizamos el input de arriba para que el usuario vea qué eligió
+            document.getElementById('txtCarteraSeleccionada').value = textoSeleccionado;
+        }
+    </script>
+}

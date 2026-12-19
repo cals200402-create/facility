@@ -1,0 +1,122 @@
+﻿@using Gestoria.Model
+@model FactDetalleGrl
+@{
+    ViewData["Title"] = "Editar pago rembolso";
+}
+
+<header>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            SumaTotal();
+        });
+    </script>
+
+</header>
+
+<h3>@ViewBag.Title</h3>
+<hr />
+<div class="col-md-12">
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            @if (ViewBag.Colliers)
+            {
+                <div class="form-group col-md-5">
+                    <label class="control-label">Reembolso</label>
+                    <input readonly id="inputIdClasificacion" asp-for="ClasificacionGentera" class="form-control form-control-sm" />
+                </div>
+            }
+            else
+            {
+                <div class="form-group col-md-5">
+                    <label class="control-label">Reembolso</label>
+                    <input readonly id="inputIdClasificacion" asp-for="ClasificacionDylsa" class="form-control form-control-sm" />
+                </div>
+            }
+            <div class="form-group col-md-4">
+                <label asp-for="Periodo" class="control-label"></label>
+                <input readonly onchange="return onchangePeriodo()" id="inputPeriodo" asp-for="Periodo" class="form-control form-control-sm" value="@DateTime.Now.Year" data-date-format="YYYY" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-4">
+                <label asp-for="Fecha" class="control-label"></label>
+                <input id="inputFecha" asp-for="Fecha" class="form-control form-control-sm" type="date" />
+                <span asp-validation-for="Fecha" class="text-danger"></span>
+            </div>
+
+
+
+            @if (ViewBag.Colliers)
+            {
+                <div class="form-group col-md-4">
+                    <label asp-for="ImporteGentera" class="control-label">Total</label>
+                    <input readonly id="inputImporte" asp-for="ImporteGentera" class="form-control form-control-sm" />
+                </div>
+                @*<div class="form-group col-md-4">
+                    <label asp-for="IVAImporteGentera" class="control-label"></label>
+                    <input readonly id="inputIva" asp-for="IVAImporteGentera" class="form-control form-control-sm" />
+                </div>*@
+            }
+            else
+            {
+                <div class="form-group col-md-4">
+                    <label asp-for="ImporteDylsa" class="control-label">Total</label>
+                    <input readonly id="inputImporte" asp-for="ImporteDylsa" class="form-control form-control-sm" />
+                </div>
+                @*<div class="form-group col-md-4">
+                    <label asp-for="IVAImporteDylsa" class="control-label"></label>
+                    <input readonly id="inputIva" asp-for="IVAImporteDylsa" class="form-control form-control-sm" />
+                </div>*@
+            }
+            <div class="form-group col-md-4">
+                <label class="control-label">Total</label>
+                <input readonly id="inputTotal" class="form-control form-control-sm" />
+            </div>
+
+            @*<div class="form-group col-md-8">
+                    <label asp-for="Observaciones" class="control-label"></label>
+                    <input id="inputObservaciones" asp-for="Observaciones" class="form-control col-md-12" type="text" />
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>*@
+        </div>
+
+        <div class="form-group">
+            <input type="submit" value="Guardar" class="btn btn-primary" />
+        </div>
+    </form>
+</div>
+
+<div>
+    <a asp-action="Index">Regresar a la lista</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script type="text/javascript">
+
+    function SumaTotal() {
+        var inputImporte = $("#inputImporte").val();
+        var inputIva = $("#inputIva").val();
+        $("#inputTotal").val('');
+
+        if ($.isNumeric(inputImporte) && $.isNumeric(inputIva)) {
+            if (parseFloat(inputImporte) < 0) {
+                $("#inputImporte").val(0);
+                inputImporte = 0;
+            }
+            if (parseFloat(inputIva) < 0) {
+                $("#inputIva").val(0);
+                inputIva = 0;
+            }
+            var inputTotal = parseFloat(inputImporte) + (parseFloat(inputImporte) * parseFloat(inputIva) / 100);
+            $("#inputTotal").val(inputTotal.toFixed(2));
+        }
+    }
+
+</script>

@@ -1,0 +1,104 @@
+﻿@using System.Data
+@model DataRow
+
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<div class="card shadow-sm border-0 mt-3">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model["IdUsuario"]" />
+
+        <div class="card-header bg-white py-3">
+            <div class="row">
+                <div class="col-sm-6 d-flex align-items-center">
+                    <h5 class="text-primary fw-bold mb-0">👤 Editar Usuario: @Model["Username"]</h5>
+                </div>
+                <div class="col-sm-6 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary px-3 shadow-sm">
+                        <i class="bi bi-floppy"></i> Guardar
+                    </button>
+                    <a class="btn btn-sm btn-outline-danger px-3 shadow-sm" href="/Usuarios/Index">
+                        <i class="bi bi-arrow-left"></i> Regresar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row row-cols-1 row-cols-md-4 g-3">
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Usuario</label>
+                    <input class="form-control form-control-sm" name="Username" value="@Model["Username"]" required />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Nombre</label>
+                    <input class="form-control form-control-sm" name="Nombre" value="@Model["Nombre"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Primer apellido</label>
+                    <input class="form-control form-control-sm" name="Apellido1" value="@Model["Apellido1"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Segundo apellido</label>
+                    <input class="form-control form-control-sm" name="Apellido2" value="@Model["Apellido2"]" />
+                </div>
+
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Contraseña</label>
+                    @* ✅ Usamos el PasswordTexto limpio que generamos en el controlador *@
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           name="Password"
+                           value="@ViewBag.PasswordTexto"
+                           autocomplete="off" />
+                </div>
+
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Puesto</label>
+                    <input class="form-control form-control-sm" name="Puesto" value="@Model["Puesto"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Rol</label>
+                    <input class="form-control form-control-sm" name="Rol" value="@Model["Rol"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Nivel</label>
+                    <input class="form-control form-control-sm" name="Nivel" value="@Model["Nivel"]" />
+                </div>
+
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Teléfono</label>
+                    <input class="form-control form-control-sm" name="Telefono" value="@Model["Telefono"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Email</label>
+                    <input class="form-control form-control-sm" name="Email" value="@Model["Email"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Status</label>
+                    <input class="form-control form-control-sm" name="Status" value="@Model["Status"]" />
+                </div>
+                <div class="col">
+                    <label class="form-label text-muted small fw-bold">Cancelar CFDI</label>
+                    <input class="form-control form-control-sm" name="CancelarCFDI" value="@Model["CancelarCFDI"]" />
+                </div>
+            </div>
+        </div>
+        <div class="text-center pb-3">
+            <small class="text-muted">© 2026 - Facility Management, Powered by JAVV</small>
+        </div>
+    </form>
+</div>
+
+<style>
+    .form-control-sm {
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    .text-primary {
+        color: #003366 !important;
+    }
+</style>

@@ -1,0 +1,416 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Reporte Visita Inmuebles";
+    var estados = ViewBag.Estados as DataTable;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" />
+
+<style>
+    .filtro-card {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid #e9ecef;
+    }
+
+        .filtro-card .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 2px;
+        }
+
+        .filtro-card .form-control, .filtro-card .form-select {
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            height: 32px;
+        }
+
+    .btn-filtro {
+        height: 32px;
+        font-size: 0.8rem;
+        padding: 0 15px;
+    }
+
+    .table thead th {
+        font-size: 0.7rem;
+        padding: 6px 8px;
+        white-space: nowrap;
+        background-color: #004481 !important;
+        color: white !important;
+    }
+
+    .table tbody td {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        vertical-align: middle;
+    }
+
+    .badge-estatus {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+
+    .card-header-custom {
+        background-color: #004481 !important;
+        color: white !important;
+        padding: 10px 15px !important;
+    }
+
+        .card-header-custom h6 {
+            margin: 0;
+            color: white !important;
+        }
+
+    .select2-container--default .select2-selection--single {
+        height: 32px !important;
+        padding: 2px 6px !important;
+        font-size: 0.85rem !important;
+        border-radius: 4px !important;
+        border-color: #ced4da !important;
+    }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 26px !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 30px !important;
+        }
+</style>
+
+<div class="container-fluid mt-2">
+    <div class="card shadow-sm border-0">
+        <div class="card-header card-header-custom">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i> Reporte Visita Inmuebles
+            </h6>
+        </div>
+        <div class="card-body">
+
+            <!-- FILTROS -->
+            <div class="filtro-card">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label">Estado</label>
+                        <select id="estado" class="form-select form-select-sm">
+                            <option value="">TODOS</option>
+                            @if (estados != null)
+                            {
+                                foreach (DataRow row in estados.Rows)
+                                {
+                                    <option value="@row["estado"]">@row["estado"]</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Inmueble</label>
+                        <select id="inmueble" class="form-control select2-buscable">
+                            <option value="">TODOS</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Fecha Inicio</label>
+                        <input type="date" id="fechaInicio" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Fecha Fin</label>
+                        <input type="date" id="fechaFin" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Semana</label>
+                        <select id="filtroSemana" class="form-select form-select-sm">
+                            <option value="">Seleccione...</option>
+                            <option value="semana_actual">Semana Actual</option>
+                            <option value="semana_pasada">Semana Pasada</option>
+                            <option value="ultima_semana">Última Semana</option>
+                            <option value="ultimas_2_semanas">Últimas 2 Semanas</option>
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses">Últimos 3 Meses</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label>&nbsp;</label>
+                        <button id="btnBuscar" class="btn btn-primary btn-sm w-100 btn-filtro">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small" id="totalRegistros">0 registros</span>
+                <div>
+                    <button class="btn btn-success btn-sm btn-filtro" onclick="exportarExcel()">
+                        <i class="bi bi-file-excel me-1"></i> Exportar Excel
+                    </button>
+                    <button class="btn btn-secondary btn-sm btn-filtro" onclick="limpiarFiltros()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABLA DE RESULTADOS -->
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table id="tablaResultados" class="table table-bordered table-sm text-center">
+                    <thead>
+                        <tr>
+                            <th>ESTATUS</th>
+                            <th>TICKET</th>
+                            <th>FOLIO</th>
+                            <th>ESTADO</th>
+                            <th>MUNICIPIO</th>
+                            <th>COLONIA</th>
+                            <th>FECHA VISITA</th>
+                            <th>FECHA ALTA</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="9" class="text-muted py-3">Seleccione filtros y presione Buscar...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // Inicializar Select2
+            $('.select2-buscable').select2({
+                width: '100%',
+                placeholder: 'Busque inmueble...',
+                allowClear: true
+            });
+
+            // Cargar inmuebles por estado
+            $("#estado").change(function () {
+                let est = $(this).val();
+
+                if (est === '') {
+                    // Si selecciona "TODOS", cargar TODOS los inmuebles
+                    cargarTodosInmuebles();
+                } else {
+                    // Cargar inmuebles por estado
+                    $("#inmueble").empty().append('<option value="">Cargando...</option>');
+
+                    $.get('@Url.Action("GetInmueblesPorEstado", "Visitas")', { estado: est }, function (data) {
+                        let html = '<option value="">TODOS</option>';
+                        $.each(data, function (i, item) {
+                            html += `<option value="${item.id}">${item.text}</option>`;
+                        });
+                        $("#inmueble").html(html);
+                    });
+                }
+            });
+
+            // Función para cargar TODOS los inmuebles
+            function cargarTodosInmuebles() {
+                $("#inmueble").empty().append('<option value="">Cargando...</option>');
+
+                $.get('@Url.Action("GetTodosInmuebles", "Visitas")', function (data) {
+                    let html = '<option value="">TODOS</option>';
+                    $.each(data, function (i, item) {
+                        html += `<option value="${item.id}">${item.text}</option>`;
+                    });
+                    $("#inmueble").html(html);
+                });
+            }
+
+            // Cargar TODOS los inmuebles al inicio
+            cargarTodosInmuebles();
+
+            // Filtro por semana
+            $("#filtroSemana").change(function () {
+                const hoy = new Date();
+                let fechaInicio = '';
+                let fechaFin = '';
+
+                switch ($(this).val()) {
+                    case 'semana_actual':
+                        const lunes = new Date(hoy);
+                        lunes.setDate(hoy.getDate() - hoy.getDay() + 1);
+                        fechaInicio = lunes.toISOString().split('T')[0];
+                        fechaFin = hoy.toISOString().split('T')[0];
+                        break;
+                    case 'semana_pasada':
+                        const semanaPasada = new Date(hoy);
+                        semanaPasada.setDate(hoy.getDate() - 7);
+                        const lunesPasado = new Date(semanaPasada);
+                        lunesPasado.setDate(semanaPasada.getDate() - semanaPasada.getDay() + 1);
+                        fechaInicio = lunesPasado.toISOString().split('T')[0];
+                        fechaFin = semanaPasada.toISOString().split('T')[0];
+                        break;
+                    case 'ultima_semana':
+                        const ultimaSemana = new Date(hoy);
+                        ultimaSemana.setDate(hoy.getDate() - 7);
+                        fechaInicio = ultimaSemana.toISOString().split('T')[0];
+                        fechaFin = hoy.toISOString().split('T')[0];
+                        break;
+                    case 'ultimas_2_semanas':
+                        const ultimas2 = new Date(hoy);
+                        ultimas2.setDate(hoy.getDate() - 14);
+                        fechaInicio = ultimas2.toISOString().split('T')[0];
+                        fechaFin = hoy.toISOString().split('T')[0];
+                        break;
+                    case 'ultimo_mes':
+                        const ultimoMes = new Date(hoy);
+                        ultimoMes.setMonth(hoy.getMonth() - 1);
+                        fechaInicio = ultimoMes.toISOString().split('T')[0];
+                        fechaFin = hoy.toISOString().split('T')[0];
+                        break;
+                    case 'ultimos_3_meses':
+                        const ultimos3 = new Date(hoy);
+                        ultimos3.setMonth(hoy.getMonth() - 3);
+                        fechaInicio = ultimos3.toISOString().split('T')[0];
+                        fechaFin = hoy.toISOString().split('T')[0];
+                        break;
+                    default:
+                        return;
+                }
+
+                if (fechaInicio) {
+                    $("#fechaInicio").val(fechaInicio);
+                    $("#fechaFin").val(fechaFin);
+                }
+            });
+
+            // Botón Buscar
+            $("#btnBuscar").click(function () {
+                buscarReporte();
+            });
+
+            // Enter para buscar
+            $(".filtro-card input, .filtro-card select").on('keypress', function (e) {
+                if (e.which === 13) {
+                    buscarReporte();
+                }
+            });
+        });
+
+        // ==========================
+        // FUNCIONES PRINCIPALES
+        // ==========================
+
+        function buscarReporte() {
+            let est = $("#estado").val();
+            let id = $("#inmueble").val();
+            let fechaInicio = $("#fechaInicio").val();
+            let fechaFin = $("#fechaFin").val();
+
+            // Si el select de inmueble está vacío o tiene "TODOS", enviar vacío
+            if (id === '' || id === 'TODOS') {
+                id = '';
+            }
+
+            // Si el select de estado está vacío o tiene "TODOS", enviar vacío
+            if (est === '' || est === 'TODOS') {
+                est = '';
+            }
+
+            $("#tablaResultados tbody").html('<tr><td colspan="9" class="py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando...</td></tr>');
+
+            $.get('@Url.Action("GetReporteVisitas", "Visitas")', {
+                estado: est,
+                idInmueble: id,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin
+            }, function (data) {
+                let html = "";
+
+                if (data.length > 0) {
+                    $.each(data, function (i, item) {
+                        let estatusClass = '';
+                        if (item.estatus === 'Finalizado') estatusClass = 'success';
+                        else if (item.estatus === 'En proceso') estatusClass = 'warning';
+                        else if (item.estatus === 'Sin acceso') estatusClass = 'danger';
+                        else estatusClass = 'secondary';
+
+                        let statusClass = '';
+                        if (item.status === 'Atendido') statusClass = 'success';
+                        else if (item.status === 'Cancelado') statusClass = 'danger';
+                        else statusClass = 'secondary';
+
+                        html += `<tr>
+                            <td><span class="badge bg-${estatusClass} badge-estatus">${item.estatus}</span></td>
+                            <td><strong>${item.ticket}</strong></td>
+                            <td>${item.folio}</td>
+                            <td>${item.estado}</td>
+                            <td>${item.municipio}</td>
+                            <td>${item.colonia}</td>
+                            <td>${item.fechaVisita}</td>
+                            <td>${item.fechaAlta}</td>
+                            <td><span class="badge bg-${statusClass} badge-estatus">${item.status}</span></td>
+                        </tr>`;
+                    });
+                } else {
+                    html = '<tr><td colspan="9" class="text-muted py-3">Sin resultados para los filtros seleccionados</td></tr>';
+                }
+
+                $("#tablaResultados tbody").html(html);
+                document.getElementById('totalRegistros').textContent = data.length + ' registros';
+            }).fail(function() {
+                $("#tablaResultados tbody").html('<tr><td colspan="9" class="text-danger py-3">Error al cargar los datos</td></tr>');
+            });
+        }
+
+        function exportarExcel() {
+            let est = $("#estado").val();
+            let id = $("#inmueble").val();
+            let fechaInicio = $("#fechaInicio").val();
+            let fechaFin = $("#fechaFin").val();
+
+            // Si el select de inmueble está vacío o tiene "TODOS", enviar vacío
+            if (id === '' || id === 'TODOS') {
+                id = '';
+            }
+
+            // Si el select de estado está vacío o tiene "TODOS", enviar vacío
+            if (est === '' || est === 'TODOS') {
+                est = '';
+            }
+
+            let url = '@Url.Action("ExportarReporteVisitas", "Visitas")'
+                + '?estado=' + encodeURIComponent(est)
+                + '&idInmueble=' + encodeURIComponent(id)
+                + '&fechaInicio=' + encodeURIComponent(fechaInicio)
+                + '&fechaFin=' + encodeURIComponent(fechaFin);
+
+            window.location.href = url;
+        }
+
+        function limpiarFiltros() {
+            $("#estado").val('');
+            $("#inmueble").val('').trigger('change');
+            $("#fechaInicio").val('');
+            $("#fechaFin").val('');
+            $("#filtroSemana").val('');
+            $("#tablaResultados tbody").html('<tr><td colspan="9" class="text-muted py-3">Seleccione filtros y presione Buscar...</td></tr>');
+            document.getElementById('totalRegistros').textContent = '0 registros';
+            // Recargar TODOS los inmuebles
+            cargarTodosInmuebles();
+        }
+    </script>
+}

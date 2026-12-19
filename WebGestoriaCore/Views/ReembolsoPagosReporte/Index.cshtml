@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Reporte de pagos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card min-vh-100">
+    @try
+    {
+        <div class="card-header">
+            <span class="text-primary-emphasis fw-bold">@ViewBag.Title</span>
+        </div>
+        <div class="card-body">
+            <form asp-controller="ReembolsoPagosReporte" asp-action="Index" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputSucursal" class="form-check-input" value="1" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputSucursal">Sucursal</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputEstado" class="form-check-input" value="2" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputEstado">Estado</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input onchange="OnChangeRadio()" id="inputFacturas" class="form-check-input" value="3" type="radio" name="radio" checked>
+                            <label class="form-check-label" for="inputFacturas">Carta factura</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="inputTodo" id="inputTodo" onchange="OnChangeCheck()" value="true">
+                            <label class="form-check-label" for="inputTodo">Todo el periodo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="form-group col-md-4">
+                        <label id="labelSelecciona" class="control-label">Selecciona</label>
+                        <select id="selectDatosSelect" name="selectDatosSelect" class="form-control form-control-sm"></select>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="control-label">Periodo</label>
+                        <input type="number" name="inputPeriodo" onchange="return OnChangePeriodo()" id="inputPeriodo" class="form-control form-control-sm" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div id="divFechaIni" class="form-group col-md-4 divFecha">
+                        <label class="control-label">Fecha inicial</label>
+                        <input id="inputDateIni" name="inputDateIni" onchange="return OnChangeFecha()" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" type="date" />
+                    </div>
+                    <div id="divFechaFin" class="form-group col-md-4 divFecha">
+                        <label class="control-label">Fecha final</label>
+                        <input id="inputDateFin" name="inputDateFin" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" type="date" />
+                    </div>
+                </div>
+                <hr />
+                <div class="row mb-2">
+                    <div class="form-group col-md-12">
+                        <button type="submit" class="btn btn-primary">Generar reporte</button>
+                    </div>
+                </div>
+                @if (ViewBag.Reporte != null && ViewBag.Reporte)
+                {
+                    <div id="contenedor-reporte">
+                        @await Html.PartialAsync("_ReporteParcial")
+                    </div>
+                }
+            </form>
+        </div>
+        <div class="card-footer"></div>
+    }
+    catch (Exception e)
+    {
+
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            OnChangeRadio();
+            $("#inputTodo").prop('checked', true);
+            $('.divFecha').hide();
+        });
+
+        function OnChangeRadio() {
+            const filtro = $("input[name='radio']:checked").val();
+            const periodo = $("#inputPeriodo").val();
+            const url = '@Url.Action("ChangeSelect")';
+
+            $.getJSON(url, { Periodo: periodo, Filtro: filtro }, function (data) {
+                let options = data.map(item => `<option value="${item.value}">${item.text}</option>`);
+                $("#selectDatosSelect").html(options);
+            });
+        }
+
+        function OnChangeCheck() {
+            $('.divFecha').toggle(!$("#inputTodo").prop('checked'));
+        }
+
+        function OnChangePeriodo() {
+            const periodo = $("#inputPeriodo").val();
+            $("#inputDateIni, #inputDateFin").each(function () {
+                const dateParts = $(this).val().split('-');
+                $(this).val(`${periodo}-${dateParts[1]}-${dateParts[2]}`);
+            });
+            OnChangeRadio();
+        }
+    </script>
+}

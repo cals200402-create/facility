@@ -1,0 +1,179 @@
+﻿@using System.Data
+@model DataTable
+
+@{
+    ViewData["Title"] = "Visitas Inmuebles";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="card shadow-sm mx-3 mt-3">
+    <!-- HEADER -->
+    <div class="card-header bg-white py-2 border-bottom">
+        <h6 class="fw-bold mb-0 text-primary">Visitas Inmuebles</h6>
+    </div>
+
+    <!-- FILTRO - IGUAL A LA IMAGEN -->
+    <div class="card-body pt-3 pb-2">
+        <label class="text-muted small mb-1 d-block">
+            Folio | Dirección | Fecha | Estado
+        </label>
+
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <input id="buscar"
+                   type="text"
+                   class="form-control form-control-sm"
+                   placeholder="Buscar..."
+                   style="max-width:300px" />
+
+            <button onclick="Buscar()" class="btn btn-primary btn-sm" title="Buscar">
+                <i class="bi bi-search"></i>
+            </button>
+
+            <button onclick="Limpiar()" class="btn btn-secondary btn-sm" title="Limpiar">
+                <i class="bi bi-eraser-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLA - CON ESTILO IGUAL A LA IMAGEN -->
+    <div class="table-responsive px-3 pb-3" style="max-height:420px; overflow:auto;">
+        <table class="table table-sm table-bordered align-middle mb-0" id="lstInmuebles">
+            <thead class="table-light text-center" style="background-color: #f8f9fa;">
+                <tr style="font-size:12px;">
+                    <th>FOLIO I</th>
+                    <th>FOLIO G</th>
+                    <th>ESTADO</th>
+                    <th>DIRECCIÓN</th>
+                    <th>POSESIÓN</th>
+                    <th style="width:90px;">ACCIONES</th>
+                </tr>
+            </thead>
+
+            <tbody style="font-size:12px;">
+                @if (Model != null && Model.Rows.Count > 0)
+                {
+                    foreach (DataRow row in Model.Rows)
+                    {
+                        var folioI = row["folioinmueble"]?.ToString();
+                        var folioG = row["foliogenerico"]?.ToString();
+                        var estado = row["estado"]?.ToString();
+                        var direccion = row["direccion"]?.ToString();
+                        var posesion = row["estatusposesion"]?.ToString();
+
+                        // 🔧 CORRECCIÓN: Usar foliogenerico si folioinmueble es 0 o vacío
+                        string idParaEnlace = !string.IsNullOrEmpty(folioI) && folioI != "0" ? folioI : folioG;
+
+                        <tr>
+                            <td class="fw-bold">@folioI</td>
+                            <td>@folioG</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(estado))
+                                {
+                                    <span>@estado</span>
+                                }
+                            </td>
+                            <td class="text-uppercase small">@direccion</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(posesion))
+                                {
+                                    <span>@posesion</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <!-- Botón CREAR - Enviar a Crear con el ID correcto -->
+                                <a href="@Url.Action("Crear", "VisitasInmueble", new { id = idParaEnlace })"
+                                   class="btn btn-success btn-sm me-1"
+                                   title="Crear visita">
+                                    <i class="bi bi-plus-circle"></i>
+                                </a>
+
+                                <!-- Botón HISTORIAL - Enviar con el ID correcto -->
+                                <a href="@Url.Action("Historial", "VisitasInmueble", new { id = idParaEnlace })"
+                                   class="btn btn-info btn-sm text-white"
+                                   title="Ver historial">
+                                    <i class="bi bi-clock-history"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3">
+                            <i class="bi bi-inbox me-2"></i>No hay inmuebles asignados para este usuario
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ESTILOS MÁS COMPACTOS -->
+<style>
+    .table thead th {
+        vertical-align: middle;
+        border-color: #dee2e6;
+        font-weight: 600;
+        background-color: #f8f9fa;
+        color: #212529;
+        padding: 4px 4px;
+    }
+
+    .table tbody td {
+        border-color: #dee2e6;
+        padding: 3px 4px;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f2f2f2;
+    }
+
+    .card {
+        border-radius: 6px;
+    }
+
+    .card-header {
+        padding: 6px 12px;
+    }
+
+    .card-body {
+        padding: 8px 12px;
+    }
+</style>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Función de búsqueda
+        window.Buscar = function() {
+            let filtro = $("#buscar").val().toUpperCase().trim();
+            if (filtro === "") {
+                $("#lstInmuebles tbody tr").show();
+                return;
+            }
+
+            $("#lstInmuebles tbody tr").each(function() {
+                let textoFila = $(this).text().toUpperCase();
+                $(this).toggle(textoFila.indexOf(filtro) > -1);
+            });
+        }
+
+        // Función limpiar
+        window.Limpiar = function() {
+            $("#buscar").val("");
+            $("#lstInmuebles tbody tr").show();
+            $("#buscar").focus();
+        }
+
+        // Enter para buscar
+        $("#buscar").on("keypress", function(e) {
+            if (e.which === 13) {
+                Buscar();
+            }
+        });
+    });
+</script>

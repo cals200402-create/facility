@@ -1,0 +1,246 @@
+﻿@using Gestoria.Model
+@model FactDetalleGrl
+@{
+    ViewData["Title"] = "Transferencia de pagos honorarios";
+}
+<header>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            GetComprobante();
+        });
+    </script>
+</header>
+<div class="card min-vh-100">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-6 d-inline-flex align-items-center gap-2">
+                <h5 class="text-primary-emphasis fw-bold">@ViewBag.Title</h5>
+            </div>
+            <div class="col-sm-6 d-grid gap-2 d-md-flex justify-content-md-end">
+                <a class="btn btn-sm btn-outline-danger" asp-action="Index"><i class="bi bi-arrow-return-left"></i> Regresar</a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <form asp-action="Registra">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row mb-2">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @if (!ViewBag.Colliers)
+                            {
+                                <label asp-for="ClasificacionGentera" class="control-label"></label>
+                                <select onchange="return onchangeClasificacion()" id="inputIdClasificacion" asp-for="ClasificacionGentera" class="form-control form-control-sm" asp-items="ViewBag.Clasificacion"></select>
+                                <span asp-validation-for="ClasificacionGentera" class="text-danger"></span>
+                            }
+                            else
+                            {
+                                <label asp-for="ClasificacionDylsa" class="control-label"></label>
+                                <select onchange="return onchangeClasificacion()" id="inputIdClasificacion" asp-for="ClasificacionDylsa" class="form-control form-control-sm" asp-items="ViewBag.Clasificacion"></select>
+                                <span asp-validation-for="ClasificacionDylsa" class="text-danger"></span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label asp-for="Periodo" class="control-label"></label>
+                            <input onchange="return onchangePeriodo()" id="inputPeriodo" asp-for="Periodo" class="form-control form-control-sm" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                            <span asp-validation-for="Periodo" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="control-label">% de disminución</label>
+                            <input onchange="return OnChangeIvaGrl()" id="inputIvaGrl" class="form-control form-control-sm" value="0" />
+                            <span class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 d-inline-flex align-items-end justify-content-md-end">
+                        <input id="inputBtn" type="submit" onclick="return Paga()" value="Transferir" class="btn btn-sm btn-primary" />
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="tablaComprobante" class="mb-3">
+        </div>
+        <div id="tablaComprobante2" class="mb-3">
+        </div>
+    </div>
+    <div class="card-footer"></div>
+</div>
+@* @section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} *@
+
+<script type="text/javascript">
+
+    function OnChangeIvaGrl() {
+        var table = document.getElementById("tablePago");
+        var subtotal = 0;
+        var ivatotal = 0;
+        var aumento = $("#inputIvaGrl").val();
+
+        if ($.isNumeric(aumento)) {
+            if (parseFloat(aumento) >= 0 || aumento <= 100) {
+                aumento = parseFloat(aumento).toFixed(2) / 100;
+            }
+            else {
+                aumento = 0;
+            }
+        }
+        else {
+            aumento = 0;
+        }
+
+        $("#inputIvaGrl").val((aumento * 100).toFixed(2));
+
+        for (var i = 0, row; row = table.rows[i]; i++) {
+            cells = row.getElementsByTagName('td');
+            if (!cells.length) {
+                continue;
+            }
+            var inputs = cells[0].getElementsByTagName('input');
+            var subtotalAux = cells[5].innerHTML.replace('$', '').replace(',', '');
+            var subtotalAuxN = parseFloat(subtotalAux) / (1 + aumento);
+            var ivaAux = cells[7].innerHTML.replace('$', '').replace(',', '');
+            var ivaAuxN = parseFloat(ivaAux) / (1 + aumento);
+            var subtotalAuxNId = '#ImporteN' + cells[5].id.replace('Importe', '');
+            var ivaAuxNId = '#IvaN' + cells[7].id.replace('Iva', '');
+            if (!inputs.length) {
+                continue;
+            }
+            var input = inputs[0];
+            if (input.type == "checkbox") {
+                if (input.checked) {
+                    subtotal = subtotal + subtotalAuxN;
+                    ivatotal = ivatotal + ivaAuxN;
+                }
+                $(subtotalAuxNId).val('$' + subtotalAuxN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+                $(ivaAuxNId).val('$' + ivaAuxN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+            }
+        }
+        $("#inputTotalNuevo").val('$' + subtotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputIvaNuevo").val('$' + ivatotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputTotalT").val('$' + (parseFloat(subtotal) + parseFloat(ivatotal)).toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+
+    }
+
+    function Paga() {
+        $("#inputBtn").prop("disabled", true);
+
+        var table = document.getElementById("tablePago");
+        var aumento = $("#inputIvaGrl").val();
+
+        if (parseFloat($("#inputTotalT").val().replace('$', '').replace(',', '')) <= 0) {
+            alert('Agrega un comprobante');
+            $("#inputBtn").prop("disabled", false);
+            return false;
+        }
+
+        if (aumento.length <= 0 || parseFloat(aumento) <= 0) {
+            alert('Agrega el % de aumento');
+            $("#inputBtn").prop("disabled", false);
+            return false;
+        }
+
+        if (parseFloat(aumento) >= 0) {
+
+            for (var i = 0, row; row = table.rows[i]; i++) {
+                cells = row.getElementsByTagName('td');
+                if (!cells.length) {
+                    continue;
+                }
+
+                var inputs = cells[0].getElementsByTagName('input');// cells[0].innerHTML;
+
+                if (!inputs.length) {
+                    continue;
+                }
+
+                if (inputs[0].type == "checkbox") {
+                    if (inputs[0].checked) {
+                        var IdFactura = inputs[0].getAttribute('id');
+                        var Importe = cells[4].innerHTML;
+                        var IVA = cells[5].innerHTML;
+
+                        var url = '@Url.Action("GuardaPago")';
+                        $.post(url, {
+                            IdFactura: IdFactura,
+                            Importe: Importe,
+                            IVA: IVA,
+                            Aumento: aumento
+                        }, function (data) {
+                            $('#tablaComprobante').empty();
+                            $('#tablaComprobante2').empty();
+                        });
+                    }
+                }
+            }
+        }
+        $("#inputBtn").prop("disabled", false);
+        return true;
+    }
+
+    function onchangeClasificacion() {
+        GetComprobante();
+    }
+
+    function onchangePeriodo() {
+        SelectClasificacion();
+        $('#tablaComprobante').empty();
+        $('#tablaComprobante2').empty();
+    }
+
+    function GetComprobante() {
+        var inputIdClasificacion = $("#inputIdClasificacion").val();
+        var inputPeriodo = $("#inputPeriodo").val();
+        $('#tablaComprobante').empty();
+        $('#tablaComprobante2').empty();
+        $("#inputIvaGrl").val('0');
+
+        if (inputIdClasificacion != null && $.isNumeric(inputPeriodo) && inputIdClasificacion.length > 0 && parseFloat(inputPeriodo) > 1900 && parseFloat(inputPeriodo) < 2100) {
+            var url = '@Url.Action("ConsultaPagos")';
+            $.get(url, {
+                Periodo: inputPeriodo,
+                Clasificacion: inputIdClasificacion
+            }, function (result) {
+
+                $('#tablaComprobante').html(result);
+            });
+
+
+            var url2 = '@Url.Action("ConsultaPagosIndex")';
+            $.get(url2, {
+                Periodo: inputPeriodo,
+                Clasificacion: inputIdClasificacion
+            }, function (result) {
+
+                $('#tablaComprobante2').html(result);
+            });
+        }
+    }
+
+    function SelectClasificacion() {
+        var inputPeriodo = $("#inputPeriodo").val();
+        var url = '@Url.Action("ConsultaSelectClasificacionTransferencia")';
+        $.getJSON(url, {
+            Periodo: inputPeriodo,
+            Pagada: 0
+        }, function (data) {
+            var item = "";
+            $("#inputIdClasificacion").empty();
+            $.each(data, function (i, result) {
+                item += '<option value="' + result.value + '">' + result.text + '</option>'
+            });
+            $("#inputIdClasificacion").html(item);
+        });
+    }
+
+
+</script>
+

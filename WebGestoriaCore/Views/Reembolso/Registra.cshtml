@@ -1,0 +1,195 @@
+﻿@using Gestoria.Model
+@model FactDetalleGrl
+
+@{
+    ViewData["Title"] = "Transferencia de pagos rembolsos";
+}
+
+<header>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            GetComprobante();
+        });
+    </script>
+
+</header>
+
+<h3>@ViewBag.Title</h3>
+<hr />
+<div class="col-md-12">
+    <form asp-action="Registra">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            @if (!ViewBag.Colliers)
+            {
+                <div class="form-group col-md-4">
+                    <label class="control-label">Reembolso</label>
+                    <select onchange="return onchangeClasificacion()" id="inputIdClasificacion" asp-for="ClasificacionGentera" class="form-control" asp-items="ViewBag.Clasificacion"></select>
+                    <span asp-validation-for="ClasificacionGentera" class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                <div class="form-group col-md-4">
+                    <label class="control-label">Reembolso</label>
+                    <select onchange="return onchangeClasificacion()" id="inputIdClasificacion" asp-for="ClasificacionDylsa" class="form-control" asp-items="ViewBag.Clasificacion"></select>
+                    <span asp-validation-for="ClasificacionDylsa" class="text-danger"></span>
+                </div>
+            }
+            <div class="form-group col-md-4">
+                <label asp-for="Periodo" class="control-label"></label>
+                <input onchange="return onchangePeriodo()" id="inputPeriodo" asp-for="Periodo" class="form-control" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                <span asp-validation-for="Periodo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-4">
+                <label class="control-label">% de disminución</label>
+                <input id="inputIvaGrl" class="form-control" value="0" readonly/>
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-4">
+                <input id="inputBtn" type="submit" onclick="return Paga()" value="Transferir" class="btn btn-primary" />
+            </div>
+        </div>
+    </form>
+</div>
+
+<div id="tablaComprobante">
+
+</div>
+
+<br />
+<br />
+<br />
+
+<div id="tablaComprobante2">
+
+</div>
+
+<div>
+    <a asp-action="Index">Regresar a la lista</a>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script type="text/javascript">
+
+    function Paga() {
+         $("#inputBtn").prop("disabled", true);
+        var table = document.getElementById("tablePago");
+        var aumento = 0;
+
+        if (parseFloat($("#inputTotal").val().replace('$', '').replace(',', '')) <= 0) {
+            alert('Agrega un comprobante');
+             $("#inputBtn").prop("disabled", false);
+            return false;
+        }
+
+        if (aumento.length <=0 || parseFloat(aumento) < 0) {
+            alert('Agrega el % de aumento');
+             $("#inputBtn").prop("disabled", false);
+            return false;
+        }
+
+        if (parseFloat(aumento) >= 0) {
+
+            for (var i = 0, row; row = table.rows[i]; i++) {
+                cells = row.getElementsByTagName('td');
+                if (!cells.length) {
+                    continue;
+                }
+
+                var inputs = cells[0].getElementsByTagName('input');// cells[0].innerHTML;
+
+                 if (!inputs.length) {
+                    continue;
+                }
+
+                if (inputs[0].type == "checkbox") {
+                    if (inputs[0].checked) {
+                        var IdFactura = inputs[0].getAttribute('id');
+                        var Importe = cells[4].innerHTML;
+                        var IVA = cells[5].innerHTML;
+
+                        var url = '@Url.Action("GuardaPago")';
+                        $.post(url, {
+                            IdFactura: IdFactura,
+                            Importe: Importe,
+                            IVA: IVA,
+                            Aumento:aumento
+                        }, function (data) {
+                                $('#tablaComprobante').empty();
+                                $('#tablaComprobante2').empty();
+                            });
+                    }
+                }
+            }
+        }
+        $("#inputBtn").prop("disabled", false);
+        return true;
+    }
+
+    function onchangeClasificacion() {
+        GetComprobante();
+    }
+
+    function onchangePeriodo(){
+        SelectClasificacion();
+        $('#tablaComprobante').empty();
+        $('#tablaComprobante2').empty();
+    }
+
+    function GetComprobante()
+    {
+        var inputIdClasificacion = $("#inputIdClasificacion").val();
+        var inputPeriodo = $("#inputPeriodo").val();
+        $('#tablaComprobante').empty();
+        $('#tablaComprobante2').empty();
+        $("#inputIvaGrl").val('0');
+
+        if (inputIdClasificacion != null && $.isNumeric(inputPeriodo) && inputIdClasificacion.length > 0 && parseFloat(inputPeriodo) > 1900 && parseFloat(inputPeriodo) < 2100) {
+            var url = '@Url.Action("ConsultaPagos")';
+            $.get(url, {
+                Periodo: inputPeriodo,
+                Clasificacion: inputIdClasificacion
+            }, function (result) {
+
+                    $('#tablaComprobante').html(result);
+                });
+
+
+            var url2 = '@Url.Action("ConsultaPagosIndex")';
+            $.get(url2, {
+                Periodo: inputPeriodo,
+                Clasificacion: inputIdClasificacion
+            }, function (result) {
+
+                    $('#tablaComprobante2').html(result);
+                });
+        }
+    }
+
+    function SelectClasificacion() {
+         var inputPeriodo = $("#inputPeriodo").val();
+            var url = '@Url.Action("ConsultaSelectClasificacionTransferencia")';
+            $.getJSON(url, {
+                Periodo: inputPeriodo,
+                Pagada:0
+            }, function (data) {
+                var item = "";
+                $("#inputIdClasificacion").empty();
+                $.each(data, function (i, result) {
+                    item += '<option value="' + result.value + '">' + result.text + '</option>'
+                });
+               $("#inputIdClasificacion").html(item);
+            });
+    }
+
+</script>
+

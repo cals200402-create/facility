@@ -1,0 +1,90 @@
+﻿@model WebGestoriaCore.Controllers.ServicioModel
+
+@{
+    ViewData["Title"] = "Editar Tipo de Servicio";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Editar Tipo de Servicio</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        
+        @* Campo oculto fundamental para que el ID llegue al controlador *@
+        <input type="hidden" asp-for="id" />
+
+        @* Sección General *@
+        <div class="mb-3">
+            <label class="form-label fw-bold">Servicio</label>
+            <select asp-for="servicio" class="form-select" asp-items="@(new SelectList(ViewBag.Servicios))"></select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">CodigoServicio</label>
+            <input asp-for="codigo" class="form-control" placeholder="Ej: 370002560" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">NombreTipoServicio</label>
+            <input asp-for="nombre" class="form-control" />
+        </div>
+
+        @* Sección Precio Minorista *@
+        <h5 class="text-primary mt-4 fw-bold">Precio Minorista</h5>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small">Unidad de Medida</label>
+                <select asp-for="unidad_medida_min" class="form-select" asp-items="@(new SelectList(ViewBag.Unidades))">
+                    <option value="">-- Seleccione --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">PU Proveedor</label>
+                <input asp-for="pu_prov_min" type="number" step="0.01" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">PU Lomelin</label>
+                <input asp-for="pu_lomelin_min" type="number" step="0.01" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Penalización</label>
+                <input asp-for="penal_min" type="number" step="0.01" class="form-control" />
+            </div>
+        </div>
+
+        @* Sección Precio Mayorista *@
+        <h5 class="text-primary mt-4 fw-bold">Precio Mayorista</h5>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small">Unidad de Medida</label>
+                <select asp-for="unidad_medida_may" class="form-select" asp-items="@(new SelectList(ViewBag.Unidades))">
+                    <option value="">-- Seleccione --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">PU Proveedor</label>
+                <input asp-for="pu_prov_may" type="number" step="0.01" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">PU Lomelin</label>
+                <input asp-for="pu_lomelin_may" type="number" step="0.01" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Penalización</label>
+                <input asp-for="penal_may" type="number" step="0.01" class="form-control" />
+            </div>
+        </div>
+
+        @* Sección Nota *@
+        <div class="mb-4 mt-4">
+            <label class="form-label fw-bold">Nota</label>
+            <textarea asp-for="nota" class="form-control" rows="2"></textarea>
+        </div>
+
+        @* Botones de Acción *@
+        <div class="mb-5">
+            <button type="submit" class="btn btn-success px-4">Actualizar</button>
+            <a asp-action="Index" class="btn btn-secondary px-4">Cancelar</a>
+        </div>
+    </form>
+</div>

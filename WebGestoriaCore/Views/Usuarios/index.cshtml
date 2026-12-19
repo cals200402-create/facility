@@ -1,0 +1,174 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Administración de Usuarios";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<style>
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .user-card {
+        border-radius: 4px;
+        border: 1px solid #dee2e6;
+        background-color: #fff;
+    }
+
+    .header-blue {
+        background-color: #004481 !important;
+        color: white !important;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        padding: 6px 10px !important;
+        border: 1px solid #003366;
+        letter-spacing: 0.5px;
+    }
+
+    .table-sm td {
+        padding: 4px 10px !important;
+        font-size: 0.8rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f2f2f2;
+        color: #333;
+    }
+
+    .btn-fm {
+        height: 30px;
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: bold;
+    }
+
+    .form-control-sm {
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .action-link {
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+    .separator {
+        color: #ccc;
+        margin: 0 4px;
+    }
+</style>
+
+<div class="container-fluid mt-3">
+    <div class="card user-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="p-3">
+                <h5 class="fw-bold mb-3" style="color: #003366; font-size: 1.1rem;">Gestión de Usuarios</h5>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success py-1 small shadow-sm">
+                        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                    </div>
+                }
+                @if (TempData["Error"] != null || ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger py-1 small shadow-sm">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> @(TempData["Error"] ?? ViewBag.Error)
+                    </div>
+                }
+
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    @* SECCIÓN DE BÚSQUEDA CORREGIDA *@
+                    <div class="d-flex gap-2 w-50">
+                        <input type="text" id="userInput" class="form-control form-control-sm shadow-sm"
+                               placeholder="Buscar por Nombre, Usuario o Email..."
+                               value="@ViewBag.BusquedaActual">
+                        <button type="button" onclick="ejecutarBusqueda()" class="btn btn-primary btn-sm btn-fm px-3 shadow-sm">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                        @if (!string.IsNullOrEmpty(ViewBag.BusquedaActual))
+                        {
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm btn-fm">Limpiar</a>
+                        }
+                    </div>
+
+                    <a asp-controller="Usuarios" asp-action="Create" class="btn btn-success btn-sm btn-fm shadow-sm text-white">
+                        <i class="bi bi-plus-lg"></i> Agregar Usuario
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="header-blue">Nombre</th>
+                            <th class="header-blue">Primer Apellido</th>
+                            <th class="header-blue">Segundo Apellido</th>
+                            <th class="header-blue">Usuario</th>
+                            <th class="header-blue">Rol</th>
+                            <th class="header-blue text-center" style="width: 180px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Rows.Count > 0)
+                        {
+                            foreach (DataRow row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>@row["Nombre"]</td>
+                                    <td>@row["Apellido1"]</td>
+                                    <td>@row["Apellido2"]</td>
+                                    <td class="fw-bold text-primary">@row["Username"]</td>
+                                    <td><span class="badge bg-light text-dark border">@row["Rol"]</span></td>
+                                    <td class="text-center">
+                                        <a asp-action="Edit" asp-route-id="@row["IdUsuario"]" class="text-primary action-link">Editar</a>
+                                        <span class="separator">|</span>
+                                        <a asp-action="Details" asp-route-id="@row["IdUsuario"]" class="text-primary action-link">Detalle</a>
+                                        <span class="separator">|</span>
+                                        <a asp-action="Delete" asp-route-id="@row["IdUsuario"]" class="text-danger action-link">Eliminar</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-people mb-2 d-block" style="font-size: 2rem; opacity: 0.3;"></i>
+                                    No se encontraron resultados para la búsqueda.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 text-center text-muted small">
+    © 2026 - Facility Management, Powered by JAVV
+</div>
+
+@* SCRIPT PARA ENVIAR LA BÚSQUEDA AL CONTROLADOR *@
+<script>
+    function ejecutarBusqueda() {
+        var valor = document.getElementById("userInput").value;
+        window.location.href = "@Url.Action("Index", "Usuarios")?buscar=" + encodeURIComponent(valor);
+    }
+
+    // Permitir buscar al presionar Enter
+    document.getElementById("userInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            ejecutarBusqueda();
+        }
+    });
+</script>

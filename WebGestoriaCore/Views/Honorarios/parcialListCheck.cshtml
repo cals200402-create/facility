@@ -1,0 +1,287 @@
+﻿@using Gestoria.Model
+@model IEnumerable<FactDetalleGrl>
+<style>
+    .tbodyDiv {
+        overflow: auto;
+        max-height: 50vh;
+    }
+
+    th, td {
+        vertical-align: middle;
+    }
+
+    td {
+        font-size: 9pt;
+    }
+
+    .sticky-top {
+        z-index: 2 !important;
+    }
+
+    .table {
+        width: 100%;
+        white-space: nowrap;
+    }
+</style>
+<div class="mt-2 mb-2">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" name="inputSelect" id="inputSelect" onchange="onchangeSelect()">
+        <label class="form-check-label" for="inputSelect">Seleccionar todo</label>
+    </div>
+</div>
+<div class="table-responsive-sm tbodyDiv">
+    <table id="tablePago" class="table table-sm table-striped table-hover table-auto-width">
+        <thead class="sticky-top bg-white">
+            <tr class="table-primary text-center shadow">
+                <th>
+                    Pagada
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Fecha)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.NombreInmueble)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.NoFacturaComprobante)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Tramite)
+                </th>
+                @if (!ViewBag.Colliers)
+                {
+                    <th>
+                        @Html.DisplayNameFor(model => model.ImporteDylsa)
+                    </th>
+                    <th>
+                        Nuevo @Html.DisplayNameFor(model => model.ImporteDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.IVAImporteDylsa)
+                    </th>
+                    <th>
+                        Nuevo @Html.DisplayNameFor(model => model.IVAImporteDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.AdicionalDylsa)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.ClasificacionDylsa)
+                    </th>
+                }
+                else
+                {
+                    <th>
+                        @Html.DisplayNameFor(model => model.ImporteGentera)
+                    </th>
+                    <th>
+                        Nuevo @Html.DisplayNameFor(model => model.ImporteGentera)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.IVAImporteGentera)
+                    </th>
+                    <th>
+                        Nuevo @Html.DisplayNameFor(model => model.IVAImporteGentera)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.AdicionalGentera)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.ClasificacionGentera)
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="@item.IdFactDetalle" name="@item.IdFactDetalle.ToString()" onchange="onchangePago(@item.IdFactDetalle)">
+                        </div>
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Fecha)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.NombreInmueble)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.NoFacturaComprobante)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Tramite)
+                    </td>
+                    @if (!ViewBag.Colliers)
+                    {
+                        string stringId = "Importe" + @item.IdFactDetalle;
+                        <td id="@stringId">
+                            @Html.DisplayFor(modelItem => item.ImporteDylsa)
+                        </td>
+                        stringId = "ImporteN" + @item.IdFactDetalle;
+                        <td>
+                            <input readonly id="@stringId" class="form-control form-control-sm text-end" value="@Html.DisplayFor(modelItem => item.ImporteDylsa)" />
+                        </td>
+                        stringId = "Iva" + @item.IdFactDetalle;
+                        <td id="@stringId">
+                            @Html.DisplayFor(modelItem => item.IVAImporteDylsa)
+                        </td>
+                        stringId = "IvaN" + @item.IdFactDetalle;
+                        <td>
+                            <input readonly id="@stringId" class="form-control form-control-sm text-end" value="@Html.DisplayFor(modelItem => item.IVAImporteDylsa)" />
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.AdicionalDylsa)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ClasificacionDylsa)
+                        </td>
+                    }
+                    else
+                    {
+                        string stringId = "Importe" + @item.IdFactDetalle;
+                        <td id="@stringId">
+                            @Html.DisplayFor(modelItem => item.ImporteGentera)
+                        </td>
+                        stringId = "ImporteN" + @item.IdFactDetalle;
+                        <td>
+                            <input readonly id="@stringId" class="form-control form-control-sm text-end" value="@Html.DisplayFor(modelItem => item.ImporteGentera)" />
+                        </td>
+                        stringId = "Iva" + @item.IdFactDetalle;
+                        <td id="@stringId">
+                            @Html.DisplayFor(modelItem => item.IVAImporteGentera)
+                        </td>
+                        stringId = "IvaN" + @item.IdFactDetalle;
+                        <td>
+                            <input readonly id="@stringId" class="form-control form-control-sm text-end" value="@Html.DisplayFor(modelItem => item.IVAImporteGentera)" />
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.AdicionalGentera)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ClasificacionGentera)
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                    <input readonly id="inputTotal" value="0.0" class="form-control form-control-sm text-end"/>
+                </td>
+                <td>
+                    <input readonly id="inputTotalNuevo" value="0.0" class="form-control form-control-sm text-end"/>
+                </td>
+                <td>
+                    <input readonly id="inputIva" value="0.0" class="form-control form-control-sm text-end"/>
+                </td>
+                <td>
+                    <input readonly id="inputIvaNuevo" value="0.0" class="form-control form-control-sm text-end"/>
+                </td>
+                <td>
+                    <input readonly id="inputTotalT" value="0.0" class="form-control form-control-sm text-end" />
+                </td>
+        </tfoot>
+    </table>
+</div>
+
+<script type="text/javascript">
+
+    function onchangePago(id) {
+        sumaPagos(id);
+    }
+
+    function sumaPagos(id) {
+        var subtotal = $("#inputTotal").val().replace('$', '').replace(',', '');
+        var ivatotal = $("#inputIva").val().replace('$', '').replace(',', '');
+        var subtotalN = $("#inputTotalNuevo").val().replace('$', '').replace(',', '');
+        var ivatotalN = $("#inputIvaNuevo").val().replace('$', '').replace(',', '');
+        var sub = '#Importe' + id;
+        var iva = '#Iva' + id;
+        var subN = '#ImporteN' + id;
+        var ivaN = '#IvaN' + id;
+
+        var check = '#' + id;
+        var subtotalAux = $(sub).text().replace('$', '').replace(',', '');
+        var ivaAux = $(iva).text().replace('$', '').replace(',', '');
+        var subtotalAuxN = $(subN).val().replace('$', '').replace(',', '');
+        var ivaAuxN = $(ivaN).val().replace('$', '').replace(',', '');
+
+        if ($(check).prop("checked")) {
+            subtotal = parseFloat(subtotal) + parseFloat(subtotalAux);
+            ivatotal = parseFloat(ivatotal) + parseFloat(ivaAux);
+            subtotalN = parseFloat(subtotalN) + parseFloat(subtotalAuxN);
+            ivatotalN = parseFloat(ivatotalN) + parseFloat(ivaAuxN);
+        }
+        else {
+            subtotal = parseFloat(subtotal) - parseFloat(subtotalAux);
+            ivatotal = parseFloat(ivatotal) - parseFloat(ivaAux);
+            subtotalN = parseFloat(subtotalN) - parseFloat(subtotalAuxN);
+            ivatotalN = parseFloat(ivatotalN) - parseFloat(ivaAuxN);
+        }
+
+        $("#inputTotal").val('$' + subtotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputIva").val('$' + ivatotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+
+        $("#inputTotalNuevo").val('$' + subtotalN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputIvaNuevo").val('$' + ivatotalN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+
+        $("#inputTotalT").val('$' + (parseFloat(subtotalN) + parseFloat(ivatotalN)).toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+
+    }
+
+    function onchangeSelect() {
+        var table = document.getElementById("tablePago");
+        var subtotal = 0;
+        var ivatotal = 0;
+        var subtotalN = 0;
+        var ivatotalN = 0;
+
+        for (var i = 0, row; row = table.rows[i]; i++) {
+            cells = row.getElementsByTagName('td');
+            if (!cells.length) {
+                continue;
+            }
+
+            var inputs = cells[0].getElementsByTagName('input');
+            var subtotalAux = cells[5].innerHTML.replace('$', '').replace(',', '');
+            var ivaAux = cells[7].innerHTML.replace('$', '').replace(',', '');
+            var subtotalAuxNId = '#ImporteN' + cells[5].id.replace('Importe', '');
+            var ivaAuxNId = '#IvaN' + cells[7].id.replace('Iva', '');
+
+            if (!inputs.length) {
+                continue;
+            }
+
+            if (inputs[0].type == "checkbox") {
+                if ($("#inputSelect").prop("checked")) {
+                    inputs[0].checked = true;
+                    subtotal = parseFloat(subtotal) + parseFloat(subtotalAux);
+                    ivatotal = parseFloat(ivatotal) + parseFloat(ivaAux);
+                    var subtotalAuxN = $(subtotalAuxNId).val().replace('$', '').replace(',', '');
+                    var ivaAuxN = $(ivaAuxNId).val().replace('$', '').replace(',', '');
+                    subtotalN = parseFloat(subtotalN) + parseFloat(subtotalAuxN);
+                    ivatotalN = parseFloat(ivatotalN) + parseFloat(ivaAuxN);
+                }
+                else {
+                    inputs[0].checked = false;
+                }
+            }
+        }
+        $("#inputTotal").val('$' + subtotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputIva").val('$' + ivatotal.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputTotalNuevo").val('$' + subtotalN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputIvaNuevo").val('$' + ivatotalN.toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+        $("#inputTotalT").val('$' + (parseFloat(subtotalN) + parseFloat(ivatotalN)).toFixed(2).replace(/\D/g, "").replace(/([0-9])([0-9]{2})$/, '$1.$2').replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ","));
+
+        return true
+    }
+
+</script>

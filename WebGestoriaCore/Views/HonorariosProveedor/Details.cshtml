@@ -1,0 +1,131 @@
+﻿@model Gestoria.Model.FactDetalleGrl
+
+@{
+    ViewData["Title"] = "Detalle de honorario proveedor";
+}
+
+<head>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        $(document).ready(function () {
+            SumaTotal();
+        });
+    </script>
+</head>
+
+<h3>@ViewBag.Title</h3>
+
+<div>
+    <hr />
+
+    <div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                <label asp-for="IdInmueble" class="control-label"></label>
+                <select onmouseover="this.disabled=true;" onmouseout="this.disabled=false;" id="inputIdInmueble" asp-for="IdInmueble" class="form-control form-control-sm" asp-items="ViewBag.Inmuebles"></select>
+            </div>
+            <div class="form-group col-md-4">
+                <label asp-for="Periodo" class="control-label"></label>
+                <input readonly onchange="return GetComprobante()" id="inputPeriodo" asp-for="Periodo" class="form-control form-control-sm" data-date-format="YYYY" />
+            </div>
+        </div>
+        <hr />
+        <div class="row container-fluid card-body">
+            <div class="form-group p-2">
+                <label asp-for="NoFacturaComprobante" class="control-label"></label>
+                <input readonly id="inputFactura" onchange="return ValidaFactura()" asp-for="NoFacturaComprobante" class="form-control form-control-sm" />
+            </div>
+            <div class="form-group p-2">
+                <label asp-for="Concepto" class="control-label"></label>
+                <select onmouseover="this.disabled=true;" onmouseout="this.disabled=false;" asp-for="Concepto" class="form-control form-control-sm" asp-items="ViewBag.Tramites"></select>
+            </div>
+            @if (!ViewBag.Colliers)
+            {
+                <div class="form-group p-2">
+                    <label asp-for="ClasificacionDylsa" class="control-label"></label>
+                    <input readonly asp-for="ClasificacionDylsa" class="form-control form-control-sm" />
+                </div>
+            }
+            else
+            {
+                <div class="form-group p-2">
+                    <label asp-for="ClasificacionGentera" class="control-label"></label>
+                    <input readonly asp-for="ClasificacionGentera" class="form-control form-control-sm" />
+                </div>
+            }
+            @if (!ViewBag.Colliers)
+            {
+                <div class="form-group p-2">
+                    <label asp-for="AdicionalDylsa" class="control-label"></label>
+                    <input readonly asp-for="AdicionalDylsa" class="form-control form-control-sm" />
+                </div>
+            }
+            else
+            {
+                <div class="form-group p-2">
+                    <label asp-for="AdicionalGentera" class="control-label"></label>
+                    <input readonly asp-for="AdicionalGentera" class="form-control form-control-sm" />
+                </div>
+            }
+            <div class="form-group p-2">
+                <label asp-for="Fecha" class="control-label"></label>
+                <input readonly id="inputDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" asp-for="Fecha" class="form-control form-control-sm" type="date" />
+            </div>
+        </div>
+
+        <div class="row container-fluid card-body">
+            @if (!ViewBag.Colliers)
+            {
+                <div class="form-group p-2">
+                    <label asp-for="ImporteDylsa" class="control-label"></label>
+                    <input readonly onchange="return SumaTotal()" id="inputImporte" asp-for="ImporteDylsa" class="form-control form-control-sm" />
+                </div>
+                <div class="form-group p-2">
+                    <label asp-for="IVAImporteDylsa" class="control-label"></label>
+                    <input readonly onchange="return SumaTotal()" id="inputIva" asp-for="IVAImporteDylsa" class="form-control form-control-sm" />
+                </div>
+            }
+            else
+            {
+                <div class="form-group p-2">
+                    <label asp-for="ImporteGentera" class="control-label"></label>
+                    <input readonly onchange="return SumaTotal()" id="inputImporte" asp-for="ImporteGentera" class="form-control form-control-sm" type="number" />
+                </div>
+
+                <div class="form-group p-2">
+                    <label asp-for="IVAImporteGentera" class="control-label"></label>
+                    <input readonly onchange="return SumaTotal()" id="inputIva" asp-for="IVAImporteGentera" class="form-control form-control-sm" type="number" />
+                </div>
+            }
+            <div class="form-group p-2">
+                <label class="control-label">Total</label>
+                <input readonly id="inputTotal" class="form-control form-control-sm" type="number" />
+            </div>
+        </div>
+    </div>
+</div>
+<div>
+    <a asp-action="Index">Regresar a la lista</a>
+</div>
+
+<script type="text/javascript">
+    function SumaTotal() {
+        var inputImporte = $("#inputImporte").val();
+        var inputIva = $("#inputIva").val();
+        $("#inputTotal").val('');
+
+        if ($.isNumeric(inputImporte) && $.isNumeric(inputIva)) {
+            if (parseFloat(inputImporte) < 0) {
+                $("#inputImporte").val(0);
+                inputImporte = 0;
+            }
+            if (parseFloat(inputIva) < 0) {
+                $("#inputIva").val(0);
+                inputIva = 0;
+            }
+            var inputTotal = parseFloat(inputImporte) + parseFloat(inputIva);
+            $("#inputTotal").val(inputTotal.toFixed(2));
+        }
+    }
+</script>

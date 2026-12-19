@@ -1,0 +1,114 @@
+﻿@using Gestoria.Model
+@model FactDetalleGrl
+@{
+    ViewData["Title"] = "Delete";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3>@ViewBag.Title</h3>
+
+<h5>¿Está seguro que quiere eliminar la información?</h5>
+<div>
+    <h4>FactDetalleGrl</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Concepto)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Concepto)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.NoFacturaComprobante)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NoFacturaComprobante)
+        </dd>
+        @if (!ViewBag.Colliers)
+        {
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.ImporteDylsa)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.ImporteDylsa)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.IVAImporteDylsa)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.IVAImporteDylsa)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.AdicionalDylsa)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.AdicionalDylsa)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.ClasificacionDylsa)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.ClasificacionDylsa)
+            </dd>
+        }
+        else
+        {
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.ImporteGentera)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.ImporteGentera)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.IVAImporteGentera)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.IVAImporteGentera)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.AdicionalGentera)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.AdicionalGentera)
+            </dd>
+            <dt class="col-sm-2">
+                @Html.DisplayNameFor(model => model.ClasificacionGentera)
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.ClasificacionGentera)
+            </dd>
+        }
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Fecha)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Fecha)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Periodo)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Periodo)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Observaciones)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Observaciones)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group p-2">
+            <label asp-for="MotivoCancelacion" class="control-label"></label>
+            <input asp-for="MotivoCancelacion" class="form-control" />
+            <span asp-validation-for="MotivoCancelacion" class="text-danger"></span>
+        </div>
+        <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+        <a asp-action="Index">Regresar a la lista</a>
+    </form>
+</div>
+
+

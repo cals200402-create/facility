@@ -1,0 +1,74 @@
+﻿@using System.Data
+@model DataRow
+
+@{
+    ViewData["Title"] = "Detalle Usuario";
+}
+
+<div class="card shadow-sm border-0 mt-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="text-primary fw-bold mb-0">👤 Detalle Usuario: @Model["Username"]</h5>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model["IdUsuario"]" class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil-square"></i> Editar
+            </a>
+            <a href="/Usuarios/Index" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-arrow-left"></i> Regresar
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Usuario</label>
+                <p class="border-bottom pb-1">@Model["Username"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Nombre</label>
+                <p class="border-bottom pb-1">@Model["Nombre"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Primer Apellido</label>
+                <p class="border-bottom pb-1">@Model["Apellido1"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Segundo Apellido</label>
+                <p class="border-bottom pb-1">@Model["Apellido2"]</p>
+            </div>
+
+            <div class="col-md-3">
+                <label class="fw-bold text-danger small">Contraseña (Real)</label>
+                <p class="border-bottom pb-1 text-primary fw-bold">@ViewBag.PasswordTexto</p>
+            </div>
+
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Puesto</label>
+                <p class="border-bottom pb-1">@Model["Puesto"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Rol</label>
+                <p class="border-bottom pb-1">@Model["Rol"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Nivel</label>
+                <p class="border-bottom pb-1">@Model["Nivel"]</p>
+            </div>
+
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Teléfono</label>
+                <p class="border-bottom pb-1">@Model["Telefono"]</p>
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bold text-muted small">Email</label>
+                <p class="border-bottom pb-1">@Model["Email"]</p>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-muted small">Status</label>
+                <p class="border-bottom pb-1">@(Model["Status"].ToString() == "1" ? "Activo" : "Inactivo")</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-light text-center">
+        <small class="text-muted">ID Sistema: @Model["IdUsuario"] | Creado: @Model["DateCreate"]</small>
+    </div>
+</div>

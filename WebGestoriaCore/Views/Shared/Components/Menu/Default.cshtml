@@ -1,0 +1,28 @@
+﻿@using Gestoria.Model;
+@model List<Menu>
+<ul class="navbar-nav me-auto">
+    @foreach (var menu in Model)
+    {
+        <li class="nav-item @(menu.Submenus.Any() ? "dropdown" : "")">
+            <a class="nav-link @(menu.Submenus.Any() ? "dropdown-toggle" : "")" href="@menu.Url" @(menu.Submenus.Any() ? " role=button data-bs-toggle=dropdown aria-expanded=false " : "")>
+                <i class="@(menu.Icono ?? "")"></i> @menu.Nombre
+            </a>
+            @if (menu.Submenus.Any())
+            {
+                <ul class="dropdown-menu">
+                    @foreach (var submenu in menu.Submenus)
+                    {
+                        @* LÓGICA PARA CAMBIAR LA RUTA DINÁMICAMENTE *@
+                        var urlFinal = submenu.Url;
+                        if (submenu.Nombre == "Inmuebles" && urlFinal.Contains("/Visitas/"))
+                        {
+                            urlFinal = urlFinal.Replace("/Visitas/", "/VisitasInmueble/");
+                        }
+
+                        <li><a class="dropdown-item" href="@urlFinal">@submenu.Nombre</a></li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>

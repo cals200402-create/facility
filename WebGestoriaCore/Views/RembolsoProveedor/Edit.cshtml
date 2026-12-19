@@ -1,0 +1,216 @@
+﻿@model Gestoria.Model.FactDetalleGrl
+
+@{
+    ViewData["Title"] = "Editar rembolso proveedor";
+}
+
+<head>
+    <meta charset="utf-8">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script>
+        function ponerReadOnly(id) {
+            $("#" + id).attr("readonly", "readonly");
+            $("#" + id).addClass("readOnly");
+        }
+
+        function quitarReadOnly(id) {
+            $("#" + id).removeAttr("readonly");
+            $("#" + id).removeClass("readOnly");
+        }
+
+        $(document).ready(function () {
+            if (inputFactura.length < 0) {
+                ponerReadOnly('inputImporte');
+                ponerReadOnly('inputIva');
+                ponerReadOnly('inputTotal');
+            }
+            SumaTotal();
+        });
+    </script>
+
+</head>
+
+<h3>@ViewBag.Title</h3>
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    <label asp-for="IdInmueble" class="control-label"></label>
+                    <select onchange="return GetComprobante()" id="inputIdInmueble" asp-for="IdInmueble" class="form-control form-control-sm" asp-items="ViewBag.Inmuebles"></select>
+                    <span asp-validation-for="IdInmueble" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label asp-for="Periodo" class="control-label"></label>
+                    <input onchange="return GetComprobante()" id="inputPeriodo" asp-for="Periodo" class="form-control form-control-sm" value="@DateTime.Now.Year" data-date-format="YYYY" />
+                    <span asp-validation-for="Periodo" class="text-danger"></span>
+                </div>
+            </div>
+            <hr />
+            <div class="row container-fluid card-body">
+                <div class="form-group p-2">
+                    <label asp-for="NoFacturaComprobante" class="control-label"></label>
+                    <input id="inputFactura" onchange="return ValidaFactura()" asp-for="NoFacturaComprobante" class="form-control form-control-sm" />
+                    <span asp-validation-for="NoFacturaComprobante" class="text-danger"></span>
+                </div>
+                <div class="form-group p-2">
+                    <label asp-for="Concepto" class="control-label"></label>
+                    <select asp-for="Concepto" class="form-control form-control-sm" asp-items="ViewBag.Tramites"></select>
+                    <span asp-validation-for="Concepto" class="text-danger"></span>
+                </div>
+                @if (!ViewBag.Colliers)
+                {
+                    <div class="form-group p-2">
+                        <label class="control-label">Reembolso</label>
+                        <input asp-for="ClasificacionDylsa" class="form-control form-control-sm" />
+                        <span asp-validation-for="ClasificacionDylsa" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-group p-2">
+                        <label class="control-label">Reembolso</label>
+                        <input asp-for="ClasificacionGentera" class="form-control form-control-sm" />
+                        <span asp-validation-for="ClasificacionGentera" class="text-danger"></span>
+                    </div>
+                }
+                @if (!ViewBag.Colliers)
+                {
+                    <div class="form-group p-2">
+                        <label asp-for="AdicionalDylsa" class="control-label"></label>
+                        <input asp-for="AdicionalDylsa" class="form-control form-control-sm" />
+                        <span asp-validation-for="AdicionalDylsa" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-group p-2">
+                        <label asp-for="AdicionalGentera" class="control-label"></label>
+                        <input asp-for="AdicionalGentera" class="form-control form-control-sm" />
+                        <span asp-validation-for="AdicionalGentera" class="text-danger"></span>
+                    </div>
+                }
+                <div class="form-group p-2">
+                    <label asp-for="Fecha" class="control-label"></label>
+                    <input id="inputDate" asp-for="Fecha" class="form-control form-control-sm" type="date" />
+                    <span asp-validation-for="Fecha" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row container-fluid card-body">
+                @if (!ViewBag.Colliers)
+                {
+                    <div class="form-group p-2">
+                        <label asp-for="ImporteDylsa" class="control-label">Total</label>
+                        <input onchange="return OnChangeSubTotal()" id="inputImporte" asp-for="ImporteDylsa" class="form-control form-control-sm" type="number" />
+                        <span asp-validation-for="ImporteDylsa" class="text-danger"></span>
+                    </div>
+                    @*<div class="form-group p-2">
+                            <label asp-for="IVAImporteDylsa" class="control-label"></label>
+                            <input onchange="return OnChangeIva()" id="inputIva" asp-for="IVAImporteDylsa" class="form-control form-control-sm" type="number" />
+                            <span asp-validation-for="IVAImporteDylsa" class="text-danger"></span>
+                        </div>*@
+                }
+                else
+                {
+                    <div class="form-group p-2">
+                        <label asp-for="ImporteGentera" class="control-label">Total</label>
+                        <input onchange="return OnChangeSubTotal()" id="inputImporte" asp-for="ImporteGentera" class="form-control form-control-sm" type="number" />
+                        <span asp-validation-for="ImporteGentera" class="text-danger"></span>
+                    </div>
+
+                    @*<div class="form-group p-2">
+                            <label asp-for="IVAImporteGentera" class="control-label"></label>
+                            <input onchange="return OnChangeIva()" id="inputIva" asp-for="IVAImporteGentera" class="form-control form-control-sm" type="number" />
+                            <span asp-validation-for="IVAImporteGentera" class="text-danger"></span>
+                        </div>*@
+                }
+                @*<div class="form-group p-2">
+                        <label class="control-label">Total</label>
+                        <input readonly id="inputTotal" class="form-control form-control-sm" type="number" />
+                    </div>*@
+            </div>
+            <hr />
+            <div class="form-group">
+                <input onclick="return OnClickCrear()" type="submit" value="Guardar" class="btn btn-primary" />
+                <input style="visibility:hidden" readonly asp-for="editando" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Regresar a la lista</a>
+</div>
+
+<br />
+
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script type="text/javascript">
+    function GetComprobante()
+    {
+      var inputIdInmueble = $("#inputIdInmueble").val();
+      var inputPeriodo = $("#inputPeriodo").val();
+      $('#tablaComprobante').empty();
+
+      if ($.isNumeric(inputIdInmueble) && $.isNumeric(inputPeriodo) && parseFloat(inputIdInmueble) > 0 && parseFloat(inputPeriodo) > 1900 && parseFloat(inputPeriodo) < 2100) {
+          var IdInmueble = $("#inputIdInmueble").val();
+          var Periodo =  $("#inputPeriodo").val();
+          var url = '@Url.Action("ConsultaComprobante")';
+          $.get(url, {
+              IdInmueble: IdInmueble,
+              Periodo: Periodo
+          }, function (result) {
+
+                  $('#tablaComprobante').html(result);
+          });
+      }
+
+    }
+
+    function OnChangeIva() {
+        SumaTotal();
+    }
+
+    function OnChangeSubTotal() {
+        var inputImporte = $("#inputImporte").val();
+        if ($.isNumeric(inputImporte)) {
+            if (parseFloat(inputImporte) > 0) {
+            }
+        }
+        SumaTotal();
+    }
+
+    function SumaTotal() {
+        var inputImporte = $("#inputImporte").val().replace('$','').replace(',','');
+
+
+        if ($.isNumeric(inputImporte) ) {
+            if (parseFloat(inputImporte) < 0) {
+                $("#inputImporte").val(0);
+                inputImporte = 0;
+            }
+        }
+    }
+
+    function ValidaFactura() {
+        var inputFactura = $("#inputFactura").val();
+
+        if (inputFactura.length > 0) {
+            quitarReadOnly('inputImporte');
+        }
+        else {
+            $("#inputImporte").val('');
+            ponerReadOnly('inputImporte');
+        }
+    }
+
+
+</script>
